@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Understanding Ganita-Tilaka by Sripati</title>
+<style>
+/* ================= TOKENS ================= */
+:root{
+  --ink:#1b2144; --ink2:#2c3566; --paper:#fbf5e6; --paper2:#f3e9cf; --line:#dccda6;
+  --saf:#e58a1f; --verm:#c4432b; --teal:#13787a; --gold:#c9972b; --board:#16202b; --board2:#1f2d3b; --chalk:#f6f1e2; --mute:#8fa3b8;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --math:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0e1226;overflow:hidden;font-family:var(--sans);color:var(--ink)}
+button{font-family:inherit}
+#topbar{position:fixed;left:0;right:0;top:0;height:5px;background:rgba(255,255,255,.12);z-index:50}
+#prog{height:100%;width:0;background:linear-gradient(90deg,var(--saf),var(--gold));transition:width .35s ease}
+#viewport{position:fixed;left:0;right:0;top:5px;bottom:46px;display:flex;align-items:center;justify-content:center}
+.fs #viewport{bottom:0}
+#scaler{position:relative}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;border-radius:6px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.55);background:var(--paper)}
+
+/* ================= SLIDES ================= */
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(34px);transition:opacity .38s ease,transform .38s ease;
+  background:
+   radial-gradient(circle at 12% 8%,rgba(229,138,31,.10),transparent 38%),
+   radial-gradient(circle at 92% 96%,rgba(19,120,122,.10),transparent 40%),
+   repeating-radial-gradient(circle at 50% 50%,rgba(150,120,60,.035) 0 1px,transparent 1px 22px),var(--paper);
+  color:var(--ink)}
+.slide.active{opacity:1;pointer-events:auto;transform:none}
+.slide.before{transform:translateX(-34px)}
+.sh{position:absolute;left:0;right:0;top:0;height:78px;padding:14px 40px 0;display:flex;align-items:flex-start;gap:18px}
+.sh .num{font-family:var(--serif);font-size:62px;line-height:.9;color:var(--saf);opacity:.9;font-weight:700;letter-spacing:-2px;min-width:70px}
+.sh .part{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.sh h2{margin:2px 0 0;font-family:var(--serif);font-size:30px;line-height:1.1;font-weight:700;color:var(--ink)}
+.sh .pgno{margin-left:auto;font-family:var(--serif);font-size:15px;color:var(--ink2);opacity:.7;padding-top:6px}
+.sh::after{content:"";position:absolute;left:40px;right:40px;bottom:0;height:2px;background:linear-gradient(90deg,var(--saf),var(--gold) 30%,transparent)}
+.body{position:absolute;left:40px;right:40px;top:92px;bottom:24px}
+.wbhost{position:absolute;left:34px;right:34px;top:90px;bottom:20px}
+.dark{background:radial-gradient(circle at 72% 28%,#38418f 0%,#1b2144 52%,#10142b 100%);color:#fdf6e3}
+.dark .sh h2{color:#fdf6e3}.dark .sh .part{color:var(--gold)}.dark .sh .pgno{color:#fdf6e3}
+
+/* title */
+.title{display:flex;flex-direction:column;justify-content:center;padding:0 80px}
+.mandala{position:absolute;right:-120px;top:50%;width:720px;height:720px;margin-top:-360px;opacity:.55;pointer-events:none}
+.glyph{position:absolute;font-family:var(--serif);color:rgba(255,222,150,.14);font-weight:700;user-select:none;pointer-events:none;animation:floaty 9s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(4deg)}}
+.title .kick{font-size:14px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.title h1 em{white-space:nowrap}
+.title h1{font-family:var(--serif);font-size:66px;line-height:1.04;margin:0 0 18px;max-width:760px;letter-spacing:-1px;text-shadow:0 3px 24px rgba(0,0,0,.35)}
+.title h1 em{font-style:normal;color:var(--saf)}
+.title .sub{font-family:var(--serif);font-size:21px;font-style:italic;color:#ecdcb4;max-width:700px;line-height:1.35}
+.title .sub2{font-size:15px;color:#c8c3e0;margin-top:8px;max-width:640px}
+.rule{width:140px;height:4px;background:linear-gradient(90deg,var(--saf),var(--gold));border-radius:3px;margin:24px 0}
+.subm{display:flex;gap:56px;margin-top:6px}
+.subm .lab{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.subm .nm{font-family:var(--serif);font-size:20px;line-height:1.25;margin-bottom:11px}
+.subm .nm small{display:block;font-family:var(--sans);font-size:13px;color:#c8c3e0;letter-spacing:.06em;line-height:1.3;margin-top:2px}
+
+/* cards, generic */
+.card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px 20px;box-shadow:0 6px 16px rgba(80,60,20,.08)}
+.card h3{margin:0 0 8px;font-family:var(--serif);font-size:20px;color:var(--ink)}
+.card p,.card li{font-size:15px;line-height:1.5;margin:0 0 7px}
+.card ul{margin:0;padding-left:20px}
+.card.tint{background:var(--paper2)}
+.card.ink{background:var(--ink);color:#fdf6e3;border-color:var(--ink2)}
+.card.ink h3{color:var(--gold)}
+.big{font-family:var(--serif);font-size:46px;font-weight:700;color:var(--saf);line-height:1}
+i.sk,.sk{font-style:italic}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pill{display:inline-block;background:var(--ink);color:#fdf6e3;border-radius:99px;padding:3px 12px;font-size:12px;letter-spacing:.04em}
+.pill.o{background:var(--saf);color:#2b1700}.pill.t{background:var(--teal)}
+
+/* tabs inside text slides */
+.ttabs{display:flex;gap:8px;margin-bottom:12px}
+.ttabs button,.tab{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:7px 16px;font-size:14px;cursor:pointer;font-weight:600;transition:all .15s}
+.ttabs button.on,.tab.on{background:var(--ink);color:#fdf6e3;border-color:var(--ink)}
+.ttabs button:hover,.tab:hover{border-color:var(--saf)}
+.tpane{display:none}.tpane.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* family tree / dating */
+.tree{display:flex;align-items:center;gap:0;margin:8px 0 12px}
+.tn{background:#fff;border:2px solid var(--ink2);border-radius:12px;padding:8px 14px;text-align:center;font-family:var(--serif);font-size:17px;min-width:128px}
+.tn small{display:block;font-family:var(--sans);font-size:11px;color:var(--teal);letter-spacing:.1em;text-transform:uppercase}
+.tn.me{background:var(--ink);color:#fdf6e3;border-color:var(--saf)}
+.tl{width:34px;height:2px;background:var(--ink2);position:relative}.tl::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:8px solid var(--ink2)}
+.win{position:relative;height:54px;margin:6px 6px 4px}
+.win .ax{position:absolute;left:0;right:0;top:34px;height:3px;background:var(--line);border-radius:2px}
+.win .seg{position:absolute;top:26px;height:18px;border-radius:9px;background:linear-gradient(90deg,var(--saf),var(--gold));left:34%;width:22%}
+.win .lb{position:absolute;font-size:12px;color:var(--ink2);top:0;white-space:nowrap}
+.win .mk{position:absolute;top:30px;width:3px;height:12px;background:var(--ink2)}
+
+/* timeline */
+.tline{position:relative;margin:10px 4px 6px;padding-left:22px;border-left:3px solid var(--saf)}
+.tline .ev{position:relative;margin:0 0 14px;font-size:15px;line-height:1.4}
+.tline .ev::before{content:"";position:absolute;left:-31px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--paper);border:3px solid var(--ink2)}
+.tline .ev b{font-family:var(--serif);color:var(--ink2);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:var(--paper2);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px}
+
+/* book map */
+.map{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;align-content:start}
+.mb{border-radius:14px;padding:11px 14px;border:1.5px solid var(--line);background:#fff;font-size:14px}
+.mb h4{margin:0 0 6px;font-family:var(--serif);font-size:18px}
+.mb .meta{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:6px}
+.mb .cnt{display:flex;flex-wrap:wrap;gap:6px}
+.ch{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:3px 9px;font-size:13px;cursor:default;line-height:1.25}
+.ch b{color:var(--saf);margin-right:3px}
+.ch[data-go]{cursor:pointer;border-color:var(--teal);background:#eefafa}
+.ch[data-go]:hover{background:var(--teal);color:#fff}.ch[data-go]:hover b{color:#ffd166}
+.ch.mute{opacity:.7}
+
+/* tables (counterparts) */
+.ct{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14px}
+.ct th{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);text-align:left;padding:0 12px}
+.ct td{background:#fff;padding:9px 12px;vertical-align:top;line-height:1.35;border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line)}
+.ct td:first-child{border-left:1.5px solid var(--line);border-radius:12px 0 0 12px;font-family:var(--serif);font-weight:700;color:var(--ink2);width:22%}
+.ct td:last-child{border-right:1.5px solid var(--line);border-radius:0 12px 12px 0;width:36%}
+.ct td:nth-child(2){width:42%}
+.ct tr:hover td{background:#fff8e6}
+
+/* ================= WORKBENCH ================= */
+.wb-host{display:flex;flex-direction:column;gap:8px}
+.wb-tabs{display:flex;gap:6px;flex-wrap:wrap;min-height:34px}
+.wb-tabs .tab{padding:5px 12px;font-size:13px}
+.tab i{font-style:normal;font-size:10px;background:var(--saf);color:#2b1700;border-radius:99px;padding:1px 6px;margin-right:6px;font-weight:800}
+.tab.on i{background:var(--gold)}
+.wb{flex:1;min-height:0;display:grid;grid-template-columns:372px minmax(0,1fr);gap:12px}
+.wb-left{background:var(--paper2);border:1.5px solid var(--line);border-radius:16px;padding:12px 15px 10px;overflow:hidden;display:flex;flex-direction:column;gap:8px;min-height:0}
+.wb-scroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:3px}
+.wb-scroll::-webkit-scrollbar{width:7px}.wb-scroll::-webkit-scrollbar-thumb{background:#cdb98a;border-radius:4px}
+.wb-right{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:10px;min-height:0}
+.wb-right.novis{grid-template-columns:1fr}
+.board{background:linear-gradient(160deg,var(--board2),var(--board));color:var(--chalk);border-radius:16px;padding:12px 14px;overflow:auto;position:relative;min-height:0;box-shadow:inset 0 0 0 5px #2a3a4b,inset 0 0 24px rgba(0,0,0,.5)}
+.board::-webkit-scrollbar,.wb-left::-webkit-scrollbar{width:8px}.board::-webkit-scrollbar-thumb{background:#3a4c5e;border-radius:4px}.wb-left::-webkit-scrollbar-thumb{background:#cdb98a;border-radius:4px}
+.mh{display:flex;align-items:center;gap:8px}
+.mnum{background:var(--ink);color:#fdf6e3;border-radius:8px;padding:2px 9px;font-weight:800;font-size:13px;letter-spacing:.04em}
+.mcat{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
+.wb-left h3{margin:2px 0 0;font-family:var(--serif);font-size:21px;line-height:1.15}
+.skt{font-style:italic;color:var(--verm);font-size:13px;font-family:var(--serif)}
+.about{font-size:13px;line-height:1.4;margin:0;color:#3b3322}
+.src{font-size:11px;color:#6b5d3c;line-height:1.4;border-top:1px dashed var(--line);padding-top:6px}
+.src b{color:var(--ink2)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#5b4d2d}
+.fld.lg,.fld.md,.fld[data-sel]{grid-column:1/-1}
+.fld.md{grid-column:span 2}
+.fld input,.fld select{font:600 15px var(--sans);padding:7px 9px;border:1.5px solid #c9b88a;border-radius:9px;background:#fffdf7;color:var(--ink);width:100%;outline:none;min-width:0}
+.fld input:focus,.fld select:focus{border-color:var(--saf);box-shadow:0 0 0 3px rgba(229,138,31,.25)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.preset{border:1.5px solid var(--teal);background:#fff;color:var(--teal);border-radius:99px;padding:4px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.preset:hover{background:var(--teal);color:#fff}
+.runbtn{flex:1 1 100%;border:0;background:var(--saf);color:#2b1700;border-radius:10px;padding:8px 16px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #a9640f}
+.runbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #a9640f}
+.err{display:none;background:#fde8e4;border:1.5px solid var(--verm);color:#7a1f10;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35}
+.err.on{display:block}
+.ctl{flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1.5px solid var(--line);padding-top:9px}
+.ctl button{border:1.5px solid var(--ink2);background:var(--ink);color:#fdf6e3;border-radius:9px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer}
+.ctl button.ghostb{background:#fff;color:var(--ink)}
+.ctl button:disabled{opacity:.35;cursor:default}
+.ctl .cnt{font-size:12px;font-weight:700;color:var(--ink2);margin-left:2px}
+.sw{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#5b4d2d;width:100%}
+.sw input{accent-color:var(--saf);width:16px;height:16px}
+
+/* flow chart nodes */
+.flow{display:flex;flex-direction:column;align-items:stretch}
+.fn{position:relative;border:2px solid #6f8399;border-radius:12px;padding:7px 11px;background:rgba(255,255,255,.04);display:flex;gap:9px;align-items:flex-start;transition:all .3s}
+.fn .tag{font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--gold);padding-top:3px;min-width:54px}
+.fn .num{flex:0 0 24px;height:24px;border-radius:50%;background:#3a4c5e;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.fb{flex:1;min-width:0}
+.fo{font-size:11.5px;font-weight:800;color:#9fd3ff;letter-spacing:.02em}
+.fm{font-family:var(--math);font-size:16.5px;line-height:1.55;color:var(--chalk);word-break:break-word}
+.fm.dots{color:#557;letter-spacing:.3em}
+.fout{font-size:11px;color:var(--mute);font-style:italic;margin-top:2px}
+.fn.on{border-color:#9fd3ff;background:rgba(159,211,255,.07)}
+.fn.on .num{background:#9fd3ff;color:#10202e}
+.fn.cur{border-color:var(--saf);box-shadow:0 0 0 3px rgba(229,138,31,.28);background:rgba(229,138,31,.10)}
+.fn.cur .num{background:var(--saf);color:#2b1700}
+.fn.ghost{opacity:.4;border-style:dashed}
+.fn-in{border-color:var(--gold);background:rgba(201,151,43,.09)}
+.fn-out.on{border-color:#06d6a0;background:rgba(6,214,160,.10)}
+.fn-out .tag{color:#06d6a0}
+.fn-out .fm{font-size:18px}
+.farrow{height:15px;position:relative;margin:0 auto;width:2px;background:#6f8399}
+.farrow::after{content:"";position:absolute;left:-5px;bottom:-4px;border:6px solid transparent;border-top:8px solid #6f8399;border-bottom:0}
+.flags{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.flag{background:rgba(255,209,102,.12);border:1.5px solid #ffd166;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.4;color:#ffe9b0}
+.flag b{color:#ffd166}
+.flow.compact .fn{padding:4px 9px}.flow.compact .fm{font-size:15px;line-height:1.35}.flow.compact .farrow{height:9px}
+
+/* math bits */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.1;margin:0 .14em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}.fr>span:last-child{padding:0 .2em}
+.v{color:#ffd166;font-weight:700}.op{color:#9fd3ff;margin:0 .1em}.dim{color:var(--mute)}.eq{color:var(--mute)}
+sup{font-size:.7em;line-height:0}
+
+/* visual-board components */
+.vt{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:2px 0 8px;font-weight:700}
+.vt:not(:first-child){margin-top:16px}
+.bar{display:flex;gap:2px;height:38px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.05)}
+.bar i{display:flex;align-items:center;justify-content:center;min-width:2px;transition:flex .4s}
+.bar i em{font-style:normal;font-size:12.5px;font-weight:800;color:#10202e;white-space:nowrap;padding:0 4px;overflow:hidden}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12.5px}
+.lg-i{display:flex;align-items:center;gap:6px;font-family:var(--math)}.lg-i b{width:12px;height:12px;border-radius:3px;display:inline-block}
+.cap{margin-top:10px;font-family:var(--math);font-size:17px;color:#ffd166;text-align:center}
+.ghost{opacity:.16;filter:grayscale(1)}.ghosted{opacity:.2}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:6px 0}
+.cb{border:2px solid #6f8399;border-radius:12px;padding:7px 12px;text-align:center;min-width:74px;background:rgba(255,255,255,.04);transition:all .3s}
+.cb small{display:block;font-size:10.5px;color:var(--mute);letter-spacing:.06em}.cb b{font-family:var(--math);font-size:19px;color:var(--chalk)}
+.cb.on{border-color:#06d6a0;background:rgba(6,214,160,.10)}.cb.on b{color:#ffd166}
+.ca{display:flex;flex-direction:column;align-items:center;min-width:64px;font-size:11px;color:#9fd3ff;font-family:var(--math);padding:0 4px;text-align:center}
+.ca s{display:block;width:100%;min-width:40px;height:2px;background:#9fd3ff;position:relative;text-decoration:none;margin-top:3px}
+.ca s::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:8px solid #9fd3ff;border-right:0}
+.ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.chip{border:1.5px solid #3a4c5e;border-radius:9px;padding:5px 3px;text-align:center;opacity:.35;transition:all .3s}
+.chip small{display:block;font-size:11px;color:var(--mute);font-family:var(--math)}.chip b{font-size:12.5px;font-weight:700;font-style:italic}
+.chip.on{opacity:1;border-color:#9fd3ff;background:rgba(159,211,255,.08)}.chip.cur{border-color:var(--saf);background:rgba(229,138,31,.22);box-shadow:0 0 0 2px var(--saf);transform:scale(1.07)}
+.addwrap{display:flex;gap:16px}.addcol{flex:1;border:1.5px solid #3a4c5e;border-radius:10px;padding:8px;transition:opacity .3s}.addh{font-size:12px;font-weight:800;color:#9fd3ff;margin-bottom:6px}
+.addr{display:flex;justify-content:space-between;font-family:var(--math);font-size:15.5px;padding:2px 4px;border-bottom:1px dashed #33465a}.addr b{color:#ffd166}
+.addeq{margin-top:12px;text-align:center;font-family:var(--math);font-size:20px;color:#06d6a0}
+.stack{font-family:var(--math);font-size:25px;max-width:330px;margin:0 auto}
+.sr{display:flex;justify-content:space-between;align-items:baseline;padding:3px 6px}.sr span{font-family:var(--sans);font-size:11px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
+.sline{height:3px;background:var(--chalk);margin:4px 0;border-radius:2px}.sr.res b{color:#06d6a0}.sr.chk{font-size:16px;margin-top:6px;color:#ffd166}
+svg.lat{width:100%;height:auto;max-height:330px;display:block;margin:0 auto}
+.lc{fill:rgba(255,255,255,.04);stroke:#aebdcc;stroke-width:1.6}.lg2{stroke:#6f8399;stroke-width:1.4;stroke-dasharray:3 3}
+.ld{font:700 28px var(--math);fill:#ffd166}.lt{font-family:var(--math);font-weight:700}.ls{font:800 20px var(--math)}
+.xl{stroke-width:2;opacity:.35}.xl.cur{stroke-width:3.5;opacity:1}.xlab{font:700 11px var(--sans);fill:#8fa3b8;letter-spacing:.1em;text-transform:uppercase}
+.xc{fill:rgba(255,255,255,.05);stroke-width:2.5}.xd{font:800 20px var(--math)}
+.vl{stroke:#f6f1e2;stroke-width:3}.strike{text-decoration:line-through;fill:#8fa3b8}
+.ax{stroke:#6f8399;stroke-width:1.5}.tk{font:11px var(--sans);fill:#8fa3b8}
+.pb{fill:rgba(255,255,255,.05);stroke:#9fd3ff;stroke-width:2;rx:12}.pb.ans{stroke:#06d6a0;fill:rgba(6,214,160,.12)}
+.pl{font:700 13px var(--sans);fill:#9fd3ff;letter-spacing:.1em;text-transform:uppercase}.pv{font:700 24px var(--math);fill:#f6f1e2}
+.pa{stroke:#6f8399;stroke-width:3;fill:none;marker-end:url(#none)}.pa.cur{stroke:var(--saf)}.pt{font:700 17px var(--math);fill:#ffd166}
+.pdig{margin-top:12px;text-align:center;font-size:12px;color:var(--mute);display:flex;gap:10px;justify-content:center;align-items:center}.pdig b{font:800 30px var(--math)}
+.areaH span{display:block;font-size:12px;color:var(--mute);margin-bottom:4px;font-family:var(--math)}
+.blocks{display:flex;flex-wrap:wrap;gap:4px}.blocks i{width:26px;height:26px;border-radius:5px;display:block}.blocks span{color:var(--mute);align-self:center}
+.dfrac{font-family:var(--math);font-size:28px;text-align:center;color:#f6f1e2}.dfrac .fr{font-size:1em}.darr{text-align:center;color:#9fd3ff;font-size:13px;margin:4px 0}
+.grid{width:100%;border-collapse:collapse;font-family:var(--math);font-size:14px}
+.grid th{font:700 10.5px var(--sans);color:var(--mute);letter-spacing:.08em;text-transform:uppercase;padding:5px 6px;border-bottom:1.5px solid #3a4c5e}
+.grid td,.grid th{text-align:center}.grid td{padding:6px;border:1px solid #2f4152;height:38px}
+.grid tr.ghost td{border-style:dashed}
+.grid td.g1.on{background:rgba(255,209,102,.30)}.grid td.g2.on{background:rgba(239,131,84,.30)}.grid td.g3.on{background:rgba(6,214,160,.26)}
+.rt td{font-size:13.5px;padding:4px 3px}.rt td:last-child b{color:#ffd166}
+.rootbig{text-align:center;margin-bottom:8px;letter-spacing:.2em}.rootbig b{font:800 40px var(--math);color:#06d6a0}.rootbig b.dim{color:#3a4c5e}
+.zt td:first-child{text-align:left;padding-left:12px;font-size:16px}.zt tr.ok td:last-child{color:#06d6a0}.zt tr.bad td{background:rgba(196,67,43,.18)}.zt tr.bad td:last-child{color:#ff9f9f;font-weight:800}
+.pt td{font-size:14px}.pt td:first-child{text-align:left}.pt td small.inv{color:var(--saf);font-weight:800}.pt tr.tot td{background:rgba(6,214,160,.12);font-size:16px}.pt .ghost td{opacity:.5}
+.cells{display:flex;gap:3px;height:42px}.cells i{flex:1;border-radius:4px;transition:background .4s}.cells.thin{gap:1px}
+.hrow{margin:5px 0}.hrow span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px;font-family:var(--math)}
+.hbar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.04);min-width:4px}
+.hbar i{display:block}.hbar i.left{background:rgba(255,255,255,.14)}.hbar i.seen{background:#fff}
+.fchain{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;margin-bottom:6px}
+.fchain b{border:2px solid #6f8399;border-radius:9px;padding:3px 8px;font:700 15px var(--math);background:rgba(255,255,255,.04)}
+.fchain .fa{font:700 12px var(--math);color:#9fd3ff;padding:0 5px}.fchain.back b.on{border-color:#06d6a0;color:#ffd166}.fchain.back b.off{opacity:.3}
+
+/* explorer */
+.exbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ink);color:#fdf6e3;border-radius:14px;padding:9px 14px;margin-bottom:8px}
+.exbar label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.exbar input{width:84px;font:800 20px var(--sans);border:2px solid var(--gold);border-radius:10px;padding:4px 8px;background:#fffdf7;text-align:center;outline:none}
+.exbar button{border:0;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:14px;background:var(--saf);color:#2b1700}
+.exbar button.alt{background:#fdf6e3;color:var(--ink)}
+.exbar .exmsg{font-size:13.5px;color:#fdf6e3;flex:1;min-width:200px}.exbar .exmsg.bad{color:#ffb4a6;font-weight:700}
+#exhost{position:absolute;left:34px;right:34px;top:90px;bottom:20px;display:flex;flex-direction:column}
+#exhost .wb-host{flex:1;min-height:0}
+.exindex{position:absolute;left:0;top:56px;bottom:0;width:100%;background:rgba(251,245,230,.985);border:2px solid var(--ink);border-radius:16px;padding:14px 18px;z-index:5;overflow:auto;display:none;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.exindex.on{display:block}
+.exindex h4{margin:10px 0 6px;font-family:var(--serif);font-size:16px;color:var(--teal)}
+.exindex .grp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.exindex button{display:flex;gap:8px;align-items:center;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer}
+.exindex button:hover{border-color:var(--saf);background:#fff8e6}.exindex button i{font-style:normal;background:var(--ink);color:#fdf6e3;border-radius:7px;padding:1px 7px;font-weight:800;font-size:12px}
+.exindex .close{position:sticky;top:0;float:right;border:0;background:var(--ink);color:#fff;border-radius:10px;padding:6px 14px;font-weight:800;cursor:pointer}
+
+/* ================= NAV / OVERLAYS ================= */
+#nav{position:fixed;left:0;right:0;bottom:0;height:46px;background:#0a0e22;display:flex;align-items:center;gap:8px;padding:0 14px;z-index:60;transition:opacity .4s;color:#fdf6e3}
+.fs #nav{opacity:0}.fs #nav.show,.fs #nav:hover{opacity:1}.fs #nav{background:rgba(10,14,34,.9)}
+#nav button{border:1.5px solid #34407a;background:#161d45;color:#fdf6e3;border-radius:10px;height:32px;padding:0 12px;font-weight:700;font-size:13px;cursor:pointer}
+#nav button:hover{background:var(--saf);color:#2b1700;border-color:var(--saf)}#nav button:disabled{opacity:.3;pointer-events:none}
+#navinfo{flex:1;text-align:center;font-size:13px;color:#c9c3e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#navinfo b{color:var(--gold)}
+#overview,#help{position:fixed;inset:0;background:rgba(10,13,34,.96);z-index:80;display:none;padding:36px 50px;overflow:auto;color:#fdf6e3}
+#overview.on,#help.on{display:block}
+#overview h3,#help h3{font-family:var(--serif);font-size:26px;margin:0 0 18px;color:var(--gold)}
+.ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.ovc{background:#171f4d;border:2px solid #34407a;border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:#fdf6e3;min-height:112px;display:flex;flex-direction:column;gap:4px}
+.ovc:hover,.ovc.cur{border-color:var(--saf);background:#232c66}.ovc .n{font-family:var(--serif);font-size:30px;color:var(--saf);font-weight:700;line-height:1}.ovc .p{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}.ovc .t{font-size:14px;line-height:1.25}
+.xbtn{position:fixed;right:26px;top:20px;border:0;background:var(--saf);color:#2b1700;border-radius:10px;padding:8px 16px;font-weight:800;cursor:pointer;z-index:90}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;font-size:16px;max-width:720px}.keys kbd{background:#232c66;border:1.5px solid #34407a;border-radius:8px;padding:2px 10px;font:700 14px var(--sans);color:var(--gold);white-space:nowrap}
+@media (max-width:700px){#nav button span{display:none}}
+@media print{#nav,#topbar{display:none}}
+
+.step5{background:#232c66;border:1px solid #4a5598;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.35}
+.step5 b{color:var(--gold);margin-right:8px;font-size:18px}
+.jump{cursor:pointer;text-decoration:underline;font-weight:700}
+.fn-in .fm{font-size:15.5px}
+
+/* text-slide panes: roomier type */
+.tpane .card h3{font-size:24px;margin-bottom:10px}
+.tpane .card p,.tpane .card li{font-size:18px;line-height:1.5;margin-bottom:10px}
+.tpane#t3 .card p,.tpane#t3 .card li{font-size:15.5px}
+.tpane#t3 .card h3{font-size:21px}
+.tpane#t3 .card.ink p{font-size:14.5px}
+.lineage{display:flex;align-items:stretch;gap:0;margin-top:22px}
+.lineage .ln{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;text-align:center;box-shadow:0 4px 12px rgba(80,60,20,.08)}
+.lineage .ln small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:4px}
+.lineage .ln b{font-family:var(--serif);font-size:20px;display:block}
+.lineage .ln span{font-size:14px;color:#4a3f26}
+.lineage .ln.hi{background:var(--ink);color:#fdf6e3;border-color:var(--ink2)}
+.lineage .ln.hi small{color:var(--gold)}.lineage .ln.hi span{color:#d9d3ee}
+.lineage .la{flex:0 0 46px;display:flex;align-items:center;justify-content:center;color:var(--saf);font-size:26px;font-weight:700}
+
+.fld input,.fld select{padding:5px 9px;font-size:14.5px}
+.form{gap:6px 10px}
+.wb-scroll{gap:6px}
+.about{font-size:12.5px}
+.preset{padding:3px 10px;font-size:11.5px}
+
+/* roomy text slides */
+.roomy .card p,.roomy .card li{font-size:18.5px;line-height:1.5}
+.roomy .card h3{font-size:25px}
+.roomy .step5{font-size:19px}
+.roomy .card.ink>p{font-size:17px!important}
+.roomy .card .jump{font-size:15px!important}
+.roomy .card .pill{font-size:14px;padding:4px 14px}
+.roomy .card li{margin-bottom:12px}
+.roomy .card[style*="verm"] p{font-size:19px}
+
+</style>
+</head>
+<body>
+<div id="topbar"><div id="prog"></div></div>
+<div id="viewport"><div id="scaler"><div id="stage">
+<!-- =============== 1 · TITLE =============== -->
+<section class="slide dark title" data-title="Understanding Ganita-Tilaka by Sripati" data-part="Title">
+  <svg class="mandala" viewBox="-300 -300 600 600" aria-hidden="true">
+    <g fill="none" stroke="#ffd166" stroke-opacity=".55" stroke-width="1.4">
+      <circle r="292"/><circle r="262" stroke-dasharray="2 8"/><circle r="214"/><circle r="150"/><circle r="84"/><circle r="30"/>
+      <g id="petal"><path d="M0 -150 C 44 -196 44 -246 0 -292 C -44 -246 -44 -196 0 -150Z"/><path d="M0 -84 C 22 -108 22 -128 0 -150 C -22 -128 -22 -108 0 -84Z"/></g>
+      <use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(60)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(150)"/>
+      <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(210)"/><use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(300)"/><use href="#petal" transform="rotate(330)"/>
+    </g>
+  </svg>
+  <span class="glyph" style="left:640px;top:70px;font-size:120px">√</span>
+  <span class="glyph" style="left:900px;top:520px;font-size:150px;animation-delay:-3s">×</span>
+  <span class="glyph" style="left:1130px;top:140px;font-size:110px;animation-delay:-5s">½</span>
+  <span class="glyph" style="left:540px;top:560px;font-size:100px;animation-delay:-2s">÷</span>
+  <span class="glyph" style="left:1090px;top:560px;font-size:90px;animation-delay:-6s">∛</span>
+  <span class="glyph" style="left:760px;top:300px;font-size:80px;animation-delay:-4s">0</span>
+  <div class="kick">Gaṇita-tilaka of Śrīpati · “Jewel-mark of Mathematics”</div>
+  <h1>Understanding <em>Ganita-Tilaka</em> by Sripati</h1>
+  <div class="sub">A report on an eleventh-century Sanskrit arithmetic text and its commentary</div>
+  <div class="rule"></div>
+  <div class="subm">
+    <div><div class="lab">Submitted to</div><div class="nm">Dr. Prajakti Gokhale</div></div>
+    <div><div class="lab">Submitted by</div>
+      <div class="nm">Bodhit Mehta<small>P.R.N. 25060622103</small></div>
+      <div class="nm">Bhavya Pareek<small>P.R.N. 25060622034</small></div>
+      <div class="nm">Harshwardhan Jaigude<small>P.R.N. 25060622088</small></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 2 · AUTHOR =============== -->
+<section class="slide roomy" data-title="The author: Śrīpati" data-part="I · The Book" data-roman="I">
+  <header class="sh"><span class="num">I</span><div><div class="part">Part I · The Book</div><h2>The author: Śrīpati</h2></div><span class="pgno"></span></header>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:22px;height:100%">
+      <div class="card" style="display:flex;flex-direction:column;gap:6px">
+        <div class="big">c. 1019–1066 CE</div>
+        <p style="font-size:17px;margin-top:4px">An Indian <b>astronomer, astrologer and mathematician</b> of the eleventh century, probably born at <b>Rohiṇīkhaṇḍa</b> in present-day Maharashtra.</p>
+        <div class="tree" aria-label="Family: Keśava, Nāgadeva, Śrīpati">
+          <div class="tn"><small>grandfather</small>Keśava</div><div class="tl"></div>
+          <div class="tn"><small>father</small>Nāgadeva<div style="font-size:12px;color:#6b5d3c">also written Nāmadeva</div></div><div class="tl"></div>
+          <div class="tn me"><small style="color:var(--gold)">author</small>Śrīpati</div>
+        </div>
+        <p>Śrīpati <b>followed Lalla</b>, and his <i>Jyotiṣa-ratnamālā</i> is based on Lalla’s astrological work.</p>
+        <div class="vt" style="color:var(--teal);margin:10px 0 0">Kapadia’s dating window</div>
+        <div class="win" role="img" aria-label="Śrīpati lies after Mañjula (932 CE) and before Bhāskara II">
+          <div class="ax"></div><div class="seg"></div>
+          <div class="mk" style="left:6%"></div><div class="lb" style="left:0">Mañjula · 932 CE</div>
+          <div class="lb" style="left:31%;font-weight:700;color:var(--verm)">Śrīpati · c. 1019–1066</div>
+          <div class="mk" style="right:6%"></div><div class="lb" style="right:0">Bhāskara II</div>
+        </div>
+        <p style="font-size:14px;margin:0">Kapadia notes that Śrīpati <b>cannot be earlier than Mañjula (932 CE)</b> and <b>cannot be later than Bhāskara II</b>.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card ink"><h3>Pāṭī-gaṇita</h3><p>Śrīpati calls his own arithmetic <i>Pāṭī-gaṇita</i> — <b>“board arithmetic”</b>, calculation worked out on a writing board.</p></div>
+        <div class="card tint" style="flex:1"><h3>A note on terminology</h3>
+          <p>The text is sometimes called “Vedic mathematics”. Strictly it is <b>medieval Sanskrit mathematics of the eleventh century CE</b>, many centuries after the Vedic period.</p>
+          <p>“Vedic Mathematics” usually points to a 1965 book of calculation tricks by Bharati Krishna Tirthaji; scholars such as K. S. Shukla argue its sixteen sūtras are the author’s own compositions rather than Vedic ones (Hinduism Today, 2001).</p>
+          <p style="margin:0"><b>That book is a different thing — this report concerns only the <i>Gaṇita-tilaka</i>.</b></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 3 · HISTORY & TRADITIONS =============== -->
+<section class="slide" data-title="The text, its commentary and its traditions" data-part="I · The Book" data-roman="I">
+  <header class="sh"><span class="num">I</span><div><div class="part">Part I · The Book</div><h2>The text, its commentary and its traditions</h2></div><span class="pgno"></span></header>
+  <div class="body">
+    <div class="ttabs" data-tabs>
+      <button class="on" data-tab="t1">The text &amp; its commentary</button><button data-tab="t2">Discovery &amp; edition</button><button data-tab="t3">Invocations, traditions &amp; imagery</button>
+    </div>
+    <div class="tpane on" id="t1">
+      <div class="two">
+        <div class="card"><h3>Verses meant to be memorised</h3>
+          <p>The <i>Gaṇita-tilaka</i> is composed <b>entirely in Sanskrit verse</b>, in various metres (Kapadia, 1937). The verses are short rules and examples meant to be memorised.</p>
+          <p>They survive with a prose commentary, the <i>Vṛtti</i>, by <b>Siṃhatilaka Sūri</b>, a Jain monk and pupil of Vibudhacandra, whom Kapadia places in the <b>fourteenth century</b>.</p>
+          <p>Siṃhatilaka compares passages with the <i>Līlāvatī</i> of Bhāskara II and the <i>Triśatī</i> of Śrīdhara.</p></div>
+        <div class="card tint"><h3>Two names, one book</h3>
+          <p>The name <b><i>Gaṇita-tilaka</i></b> is mentioned by the commentator and occurs in the colophon; Śrīpati himself styles the work <b><i>Pāṭī-gaṇita</i></b>.</p>
+          <h3 style="margin-top:14px">The commentary matters as much as the verses</h3>
+          <p>For addition, Śrīpati names <i>krama</i> and <i>utkrama</i> without explaining them; Siṃhatilaka says they mean adding from top to bottom and the reverse — an explanation that differs from Gaṅgādhara’s on the <i>Līlāvatī</i>.</p>
+          <p style="margin:0">He also explains the four multiplication methods and sets out the worked layouts.</p></div>
+      </div>
+      <div class="lineage" aria-label="From verse to edition">
+        <div class="ln"><small>11th century</small><b>Śrīpati’s verses</b><span>the rules and examples</span></div><div class="la">→</div>
+        <div class="ln"><small>14th century (Kapadia)</small><b>Siṃhatilaka’s Vṛtti</b><span>prose commentary</span></div><div class="la">→</div>
+        <div class="ln hi"><small>1937</small><b>Kapadia’s edition</b><span>Gaekwad’s Oriental Series No. 78</span></div>
+      </div>
+    </div>
+    <div class="tpane" id="t2">
+      <div class="two" style="grid-template-columns:1.1fr 1fr">
+        <div class="card"><h3>“Discovery” — a quiet story</h3>
+          <div class="tline">
+            <div class="ev"><b>Manuscript lent</b><br>Sheth Mohanlal Hemacand Jhaveri lent it to Kapadia, formerly Assistant Professor of Mathematics at Wilson College, Bombay.</div>
+            <div class="ev"><b>First article</b><br>Kapadia wrote about it first in the <i>Indian Historical Quarterly</i>.</div>
+            <div class="ev"><b>May 1935</b><br>Date of the preface of his edition.</div>
+            <div class="ev"><b>1937 — the edition</b><br>Gaekwad’s Oriental Series No. 78, Oriental Institute, Baroda; printed at the Nirnaya Sagar Press, Bombay; price Rs. 4.</div>
+          </div></div>
+        <div class="card tint"><h3>What the edition contains</h3>
+          <ul><li>A long <b>English introduction</b> that also surveys Jain contributions to mathematics</li>
+          <li><b>Appendix I</b> — examples with answers</li><li><b>Appendix II</b> — tables of measures</li><li><b>Appendix III</b> — Sanskrit words and their numerical meanings</li><li>A <b>list of corrections</b></li></ul>
+          <p style="margin-top:12px;font-size:14px">The worked examples in this presentation use Appendix I: English translations of the problems with the editor’s answers.</p></div>
+      </div>
+    </div>
+    <div class="tpane" id="t3">
+      <div class="two" style="grid-template-columns:1fr 1fr 1fr;gap:14px">
+        <div class="card"><h3>Invocations</h3>
+          <p><b>Śrīpati</b> salutes the “nature of the soul” (<i>ātman</i>) in the first half-verse; the second half-verse states the subject and purpose.</p>
+          <p style="margin:0"><b>Siṃhatilaka</b>, a Jain, bows to the Jina and to his guru and invokes the goddess Kuṇḍalinī and a deity named Sāhlāda — a Jain work wrapped around a text by a Brahmin author.</p></div>
+        <div class="card tint"><h3>Jain traditions of arithmetic</h3>
+          <p>The first Tīrthaṅkara <b>Ṛṣabha</b> taught arithmetic to his daughter <b>Sundarī</b> with his left hand.</p>
+          <p style="margin:0">Jain texts count in places that grow by <b>84 lakh times</b> at each step, up to the <i>Śīrṣaprahelikā</i>, and use the <b>palya</b> parable — a pit filled with seeds — to define the largest “countable” number (<i>utkṛṣṭa-saṅkhyāta</i>), which Kapadia compares with Cantor’s aleph-zero. Śrīpati’s list of eighteen place names (to <i>parārdha</i>, 10¹⁷) is much more modest.</p></div>
+        <div class="card ink"><h3>Imagery in the examples</h3>
+          <div class="chips" style="gap:6px;margin-bottom:10px"><span style="background:#2c3566;border-color:#4a5598;color:#fdf6e3">pearls in Śiva’s necklace · Ex. 8</span><span style="background:#2c3566;border-color:#4a5598;color:#fdf6e3">elephants frightened by a lion · Ex. 102</span><span style="background:#2c3566;border-color:#4a5598;color:#fdf6e3">bees drawn by camphor · Ex. 122</span><span style="background:#2c3566;border-color:#4a5598;color:#fdf6e3">an elephant remembering a Vindhya female · Ex. 127</span></div>
+          <p style="font-size:13.5px;margin:0">In the <i>Siddhānta-śekhara</i> Śrīpati criticised Jain cosmology (two suns and two moons, a pyramid-shaped Mount Meru), according to Kapadia, even though his commentator on this book was a Jain.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 4 · BOOK MAP =============== -->
+<section class="slide" data-title="Contents of the book: the chapters" data-part="I · The Book" data-roman="I">
+  <header class="sh"><span class="num">I</span><div><div class="part">Part I · The Book</div><h2>Contents of the book: the chapters</h2></div><span class="pgno"></span></header>
+  <div class="body">
+    <p style="margin:0 0 8px;font-size:13.5px;color:#4a3f26">The manuscript had no chapter headings; the divisions follow the table of contents Kapadia supplied, in his own numbering. <b>Teal chapters are clickable</b> — they jump to their worked method.</p>
+    <div class="map">
+      <div class="mb" style="grid-column:span 3"><div class="meta">A · opening</div><h4>Maṅgalācaraṇa</h4><div class="cnt"><span class="ch">Invocation</span></div></div>
+      <div class="mb" style="grid-column:span 9"><div class="meta">B · Paribhāṣā — definitions</div><div class="cnt"><span class="ch" data-go="5:1">Place names</span><span class="ch" data-go="5:2">Money</span><span class="ch" data-go="5:2">Gold</span><span class="ch mute">Weight</span><span class="ch mute">Grain</span><span class="ch mute">Length</span><span class="ch mute">Time</span></div></div>
+
+      <div class="mb" style="grid-column:span 6;background:#fff9ea"><div class="meta">Parikarmāṣṭaka · the 8 operations on whole numbers</div><div class="cnt">
+        <span class="ch" data-go="5:3"><b>1</b>Saṅkalita · Addition</span><span class="ch" data-go="5:4"><b>2</b>Vyavakalita · Subtraction</span><span class="ch" data-go="6:5"><b>3</b>Guṇakāra · Multiplication</span><span class="ch" data-go="7:9"><b>4</b>Bhāgahāra · Division</span>
+        <span class="ch" data-go="7:10"><b>5</b>Varga · Squaring</span><span class="ch" data-go="8:17"><b>6</b>Varga-mūla · Square root</span><span class="ch" data-go="8:13"><b>7</b>Ghana · Cubing</span><span class="ch" data-go="8:18"><b>8</b>Ghana-mūla · Cube root</span></div></div>
+      <div class="mb" style="grid-column:span 6;background:#fff9ea"><div class="meta">Bhinna-parikarma · the 8 on fractions, then zero</div><div class="cnt">
+        <span class="ch" data-go="9:19"><b>9</b>Bhinna-saṅkalita · Addition</span><span class="ch" data-go="9:19"><b>10</b>Bhinna-vyavakalita · Subtraction</span><span class="ch" data-go="9:20"><b>11</b>Bhinna-pratyutpanna · Multiplication</span><span class="ch" data-go="9:21"><b>12</b>Bhinna-bhāgahāra · Division</span>
+        <span class="ch" data-go="9:22"><b>13</b>Bhinna-varga · Square</span><span class="ch" data-go="9:22"><b>14</b>Bhinna-varga-mūla · Square root</span><span class="ch" data-go="9:22"><b>15</b>Bhinna-ghana · Cube</span><span class="ch" data-go="9:22"><b>16</b>Bhinna-ghana-mūla · Cube root</span>
+        <span class="ch" data-go="9:23"><b>16a</b>Śūnya-parikarma · Operations with zero</span></div></div>
+
+      <div class="mb" style="grid-column:span 7"><div class="meta">The 15 fraction “types” (jātis)</div><div class="cnt">
+        <span class="ch" data-go="10:24"><b>17</b>Bhāga-jāti</span><span class="ch" data-go="10:24"><b>18</b>Prabhāga-jāti</span><span class="ch" data-go="10:24"><b>19</b>Bhāgānubandha-jāti</span><span class="ch" data-go="10:24"><b>20</b>Bhāgāpavāha-jāti</span><span class="ch" data-go="10:25"><b>21</b>Vallī-savarṇana</span>
+        <span class="ch" data-go="10:26"><b>22</b>Dṛśya-jāti</span><span class="ch" data-go="10:27"><b>23</b>Śeṣa-jāti</span><span class="ch mute"><b>24</b>Viśeṣa-jāti</span><span class="ch" data-go="10:28"><b>25</b>Śeṣa-mūla-jāti</span><span class="ch mute"><b>26</b>Mūlāgra-bhāga</span>
+        <span class="ch mute"><b>27</b>Ubhayāgra-dṛśya-jāti</span><span class="ch mute"><b>28</b>Bhinna-bhāga-dṛśya-jāti</span><span class="ch mute"><b>29</b>Bhāga-mūla-jāti</span><span class="ch" data-go="10:29"><b>30</b>Hīna-varga-jāti</span><span class="ch" data-go="10:30"><b>31</b>Viparīta-uddeśaka · working backwards</span></div></div>
+      <div class="mb" style="grid-column:span 5"><div class="meta">Outside the thirty-one</div><div class="cnt">
+        <span class="ch" data-go="12:36">Trairāśika · rule of three (<i>sama</i>, <i>vyasta</i>)</span><span class="ch" data-go="12:37">Pañcarāśika · rule of five, to 7, 9, 11 terms</span><span class="ch" data-go="12:38">Bhāṇḍa-pratibhāṇḍa · barter; Jīva-vikraya</span><span class="ch" data-go="13:40">Miśra-vyavahāra / Vyājopajīvi · mixed problems &amp; interest</span></div></div>
+    </div>
+    <div class="card ink" style="margin-top:10px;padding:10px 18px;display:flex;align-items:center;gap:18px">
+      <span style="font-family:var(--serif);font-size:26px;color:var(--saf);font-weight:700;white-space:nowrap">8 + 8 + 15 = 31</span>
+      <span style="font-size:14px;line-height:1.4">The 8 operations on whole numbers, the 8 on fractions and the 15 fraction “types” make the thirty-one <i>parikarmas</i> (“operations”); the commentary closes this part with “the thirty-one operations are completed”. The rule of three and what follows lie outside that count.</span></div>
+  </div>
+</section>
+
+<!-- =============== 5–13 · METHOD WORKBENCHES =============== -->
+<section class="slide" data-title="Foundations: units, addition and subtraction" data-part="II · Whole-number methods" data-roman="II">
+  <header class="sh"><span class="num">II</span><div><div class="part">Part II · Whole-number methods</div><h2>Foundations: units, addition and subtraction</h2></div><span class="pgno"></span></header>
+  <div class="wbhost" data-ids="1,2,3,4"></div>
+</section>
+<section class="slide" data-title="Multiplication: four ways to one product" data-part="II · Whole-number methods" data-roman="II">
+  <header class="sh"><span class="num">II</span><div><div class="part">Part II · Whole-number methods</div><h2>Multiplication: four ways to one product</h2></div><span class="pgno"></span></header>
+  <div class="wbhost" data-ids="5,6,7,8"></div>
+</section>
+<section class="slide" data-title="Division and squaring" data-part="II · Whole-number methods" data-roman="II">
+  <header class="sh"><span class="num">II</span><div><div class="part">Part II · Whole-number methods</div><h2>Division and squaring: three squares, one rule</h2></div><span class="pgno"></span></header>
+  <div class="wbhost" data-ids="9,10,11,12"></div>
+</section>
+<section class="slide" data-title="Cubing and roots" data-part="II · Whole-number methods" data-roman="II">
+  <header class="sh"><span class="num">II</span><div><div class="part">Part II · Whole-number methods</div><h2>Cubing and roots</h2></div><span class="pgno"></span></header>
+  <div class="wbhost" data-ids="13,14,15,16,17,18"></div>
+</section>
+<section class="slide" data-title="Fractions and zero" data-part="III · Fractions, zero and problems" data-roman="III">
+  <header class="sh"><span class="num">III</span><div><div class="part">Part III · Fractions, zero and problems</div><h2>Fractions and zero</h2></div><span class="pgno"></span></header>
+  <div class="wbhost" data-ids="19,20,21,22,23"></div>
+</section>
+<section class="slide" data-title="Fraction types and the “visible” problems" data-part="III · Fractions, zero and problems" data-roman="III">
+  <header class="sh"><span class="num">III</span><div><div class="part">Part III · Fractions, zero and problems</div><h2>Fraction types and the “visible” problems</h2></div><span class="pgno"></span></header>
+  <div class="wbhost" data-ids="24,25,26,27,28,29,30"></div>
+</section>
+<section class="slide" data-title="More story problems" data-part="III · Fractions, zero and problems" data-roman="III">
+  <header class="sh"><span class="num">III</span><div><div class="part">Part III · Fractions, zero and problems</div><h2>More story problems</h2></div><span class="pgno"></span></header>
+  <div class="wbhost" data-ids="31,32,33,34,35"></div>
+</section>
+<section class="slide" data-title="Rule of three, five and barter" data-part="III · Fractions, zero and problems" data-roman="III">
+  <header class="sh"><span class="num">III</span><div><div class="part">Part III · Fractions, zero and problems</div><h2>Rule of three, rule of five and barter</h2></div><span class="pgno"></span></header>
+  <div class="wbhost" data-ids="36,37,38,39"></div>
+</section>
+<section class="slide" data-title="Interest" data-part="III · Fractions, zero and problems" data-roman="III">
+  <header class="sh"><span class="num">III</span><div><div class="part">Part III · Fractions, zero and problems</div><h2>Interest (Vyājopajīvi-vṛtti)</h2></div><span class="pgno"></span></header>
+  <div class="wbhost" data-ids="40,41,42,43"></div>
+</section>
+
+<!-- =============== 14 · EXPLORER =============== -->
+<section class="slide" id="exslide" data-title="Method explorer" data-part="IV · Explore" data-roman="IV">
+  <header class="sh"><span class="num">IV</span><div><div class="part">Part IV · Explore</div><h2>Method explorer: type a method number</h2></div><span class="pgno"></span></header>
+  <div id="exhost">
+    <div class="exbar">
+      <label for="exnum">Method number</label><input id="exnum" type="text" inputmode="numeric" value="5" autocomplete="off" aria-label="Method number">
+      <button id="exgo">Show method</button><button class="alt" id="exprev">◀ Previous</button><button class="alt" id="exnext">Next ▶</button><button class="alt" id="exidx">☰ Method index</button>
+      <span class="exmsg" id="exmsg"></span>
+    </div>
+    <div class="exindex" id="exindex"></div>
+    <div id="exwb" style="flex:1;min-height:0;position:relative"></div>
+  </div>
+</section>
+
+<!-- =============== 15 · COUNTERPARTS =============== -->
+<section class="slide" data-title="Modern and western counterparts" data-part="V · Reflections" data-roman="V">
+  <header class="sh"><span class="num">V</span><div><div class="part">Part V · Reflections</div><h2>Modern and western counterparts</h2></div><span class="pgno"></span></header>
+  <div class="body">
+    <table class="ct"><tr><th>Topic in the text</th><th>Modern or western counterpart</th><th>Role in the history</th></tr>
+      <tr><td>Place names to 10¹⁷</td><td>Place value, powers of ten, scientific notation; lakh and crore still used in India</td><td>The Indian place-value idea reached Arab and then European arithmetic</td></tr>
+      <tr><td>Kapāṭa-sandhi multiplication</td><td>Lattice or gelosia multiplication; Napier’s bones (1617)</td><td>Origin disputed; the Indian name is mentioned in a commentary on the <i>Līlāvatī</i></td></tr>
+      <tr><td>Tatstha, sthāna-vibhāga</td><td>Cross-multiplication, the distributive law, polynomial multiplication</td><td>Same arithmetic as school long multiplication</td></tr>
+      <tr><td>Squares and cubes</td><td>(a ± b)², (a + b)³, the binomial theorem</td><td>Binomial coefficients also found by Jia Xian and al-Karajī</td></tr>
+      <tr><td>Digit-by-digit roots</td><td>Long-hand square and cube roots; the Ruffini–Horner method</td><td>Jia Xian’s root method (c. 1050) is the Ruffini–Horner method</td></tr>
+      <tr><td>Operations with zero</td><td>Ring axioms: a × 0 = 0 and a + 0 = a; division by zero undefined</td><td>Brahmagupta (628) gave rules for zero as a number, including the wrong 0 ÷ 0 = 0</td></tr>
+      <tr><td>Fraction jātis, backwards working</td><td>Linear and quadratic equations; inverse functions</td><td>Algebra without symbols, solved in words</td></tr>
+      <tr><td>Rule of three and five</td><td>Proportion, unitary method, direct and inverse variation, compound ratios</td><td>Called the “Golden Rule” in Renaissance Europe (Høyrup, 2012)</td></tr>
+      <tr><td>Interest</td><td>Simple interest</td><td>Simple interest only: compounding is not treated</td></tr>
+    </table>
+    <p style="font-size:13.5px;color:#4a3f26;margin:6px 4px 0">The report uses the word “contribution” carefully: there is <b>no evidence that Europeans read this particular book</b>, but the methods belong to the stream of Indian arithmetic that reached the Arabs and then Europe.</p>
+  </div>
+</section>
+
+<!-- =============== 16 · CONTRIBUTION & USES =============== -->
+<section class="slide roomy" data-title="Contribution and uses today" data-part="V · Reflections" data-roman="V">
+  <header class="sh"><span class="num">V</span><div><div class="part">Part V · Reflections</div><h2>Contribution to mathematics — and uses today</h2></div><span class="pgno"></span></header>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:22px;height:100%">
+      <div class="card ink" style="display:flex;flex-direction:column;gap:10px">
+        <h3 style="font-size:23px">A witness to methods that did travel</h3>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="step5"><b>①</b> a decimal place-value system with names for large powers of ten</div>
+          <div class="step5"><b>②</b> algorithms that work on the digits one place at a time</div>
+          <div class="step5"><b>③</b> a worked-out arithmetic of fractions</div>
+          <div class="step5"><b>④</b> proportion as the master tool of commerce</div>
+          <div class="step5"><b>⑤</b> the habit of solving unknowns by undoing the steps of a story</div>
+        </div>
+        <p style="margin-top:auto;font-size:15px;border-top:1px solid #4a5598;padding-top:12px">In modern terms these are the foundations of <b>school arithmetic</b>, of the algorithms inside <b>computer arithmetic</b>, and of the <b>elementary algebra</b> of equations and inverse operations.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card"><div class="pill o">Teaching</div><p style="margin-top:8px">The text’s habit of “try the same sum three ways” (four multiplications, three squares, four cubes) is a good classroom device for mental arithmetic and for checking answers.</p></div>
+        <div class="card"><div class="pill t">Everyday proportion</div><p style="margin-top:8px">The rule of three and five handles unit prices, recipes, travel times and wage problems, and the compound form fits jobs where several quantities change together.</p></div>
+        <div class="card"><div class="pill">Cultural &amp; historical learning</div><p style="margin-top:8px">The word problems offer a window into medieval markets, measures and units, and make a good link between history and mathematics lessons.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 17 · LIMITATIONS =============== -->
+<section class="slide roomy" data-title="Limitations and mistakes by modern standards" data-part="V · Reflections" data-roman="V">
+  <header class="sh"><span class="num">V</span><div><div class="part">Part V · Reflections</div><h2>Limitations and mistakes by modern standards</h2></div><span class="pgno"></span></header>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:auto auto;gap:14px;height:100%">
+      <div class="card" style="grid-row:span 2;border-color:var(--verm)"><div class="pill" style="background:var(--verm)">Division by zero</div>
+        <p style="margin-top:10px">The two rules <b>a ÷ 0 = 0</b> and <b>0 ÷ 0 = 0</b> are not valid today. Division by zero is undefined: no number x satisfies 0 × x = a when a ≠ 0, and for 0 ÷ 0 every number would qualify.</p>
+        <p>The commentary’s zero puzzle also depends on the false idea that multiplying and then dividing by zero returns the original number.</p>
+        <p>Brahmagupta (628 CE) had already written 0 ÷ 0 = 0, which historians regard as wrong. Bhāskara II later called a quantity divided by zero <i>khahara</i>, a name for what we would call infinity — not an ordinary number.</p>
+        <p style="margin:0;font-size:13px;color:#7a1f10" data-go="9:23" class="jump">▶ Try the zero rules on the Fractions &amp; zero slide</p></div>
+      <div class="card"><div class="pill">Incomplete, single-copy text</div>
+        <p style="margin-top:8px">Kapadia thought the work incomplete; it survives in <b>one manuscript</b> with two leaves missing and two nearly illegible. The scribe made errors (squaring of 163, cubing of 317), and the printed Appendix I has slips: for Ex. 123 it appears to print 56 ³²⁄₃₃ where 6000 ÷ 106 gives 56 ³²⁄₅₃.</p></div>
+      <div class="card"><div class="pill t">No proofs, no symbols</div>
+        <p style="margin-top:8px">Rules are stated as verse and tested only by examples. Many solutions list only the positive, sensible root: for Ex. 117 there is a second algebraic root (about 7.8) that the text ignores because it gives a negative quantity.</p></div>
+      <div class="card"><div class="pill o">Simple interest, high rates</div>
+        <p style="margin-top:8px">A rate of 5 per hundred per month is <b>60% a year</b>, and the problems never use compound interest.</p></div>
+      <div class="card"><div class="pill" style="background:var(--ink2)">Only perfect powers</div>
+        <p style="margin-top:8px">All square and cube roots in the examples are exact. There is no method for approximating the root of a non-perfect square, which later Indian texts and modern methods such as Newton’s do.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- =============== 18 · CONCLUSION =============== -->
+<section class="slide dark roomy" data-title="Conclusion" data-part="Conclusion" data-roman="✦">
+  <svg class="mandala" viewBox="-300 -300 600 600" aria-hidden="true" style="opacity:.25;right:-260px"><g fill="none" stroke="#ffd166" stroke-width="1.2" stroke-opacity=".6"><circle r="292"/><circle r="214"/><circle r="150"/><g transform="rotate(30)"><use href="#petal"/></g><g transform="rotate(60)"><use href="#petal"/></g><g transform="rotate(90)"><use href="#petal"/></g><g transform="rotate(120)"><use href="#petal"/></g><g transform="rotate(150)"><use href="#petal"/></g><g transform="rotate(180)"><use href="#petal"/></g><g transform="rotate(210)"><use href="#petal"/></g><g transform="rotate(240)"><use href="#petal"/></g><g transform="rotate(270)"><use href="#petal"/></g><g transform="rotate(300)"><use href="#petal"/></g><g transform="rotate(330)"><use href="#petal"/></g></g></svg>
+  <header class="sh"><span class="num" style="color:var(--gold)">✦</span><div><div class="part">Conclusion</div><h2>What the Gaṇita-tilaka shows</h2></div><span class="pgno"></span></header>
+  <div class="body" style="display:flex;flex-direction:column;gap:16px">
+    <p style="font-family:var(--serif);font-size:25px;line-height:1.4;margin:6px 0 4px;max-width:1000px;color:#ecdcb4">An eleventh-century Sanskrit arithmetic in verse — <i>Pāṭī-gaṇita</i>, “board arithmetic” — preserved with Siṃhatilaka’s commentary and brought into print by Kapadia’s 1937 edition.</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;flex:1">
+      <div class="card" style="background:#232c66;border-color:#4a5598;color:#fdf6e3"><h3 style="color:var(--gold)">The methods</h3>
+        <ul><li>place names up to 10¹⁷ and tables of money and gold</li><li>four ways to multiply, three to square, four to cube; digit-by-digit roots</li><li>the same eight operations on fractions, plus rules for zero</li><li>story problems solved as equations in words</li><li>rule of three and five, barter and simple interest</li></ul></div>
+      <div class="card" style="background:#232c66;border-color:#4a5598;color:#fdf6e3"><h3 style="color:var(--gold)">The caveats</h3>
+        <ul><li>the rules a ÷ 0 = 0 and 0 ÷ 0 = 0 are not valid today</li><li>a single, incomplete manuscript with scribal slips</li><li>rules tested by examples, with no proofs or symbols</li><li>only simple interest and only exact roots</li></ul></div>
+      <div class="card" style="background:#232c66;border-color:#4a5598;color:#fdf6e3"><h3 style="color:var(--gold)">The contribution</h3>
+        <p>A witness to a body of methods that <b>did travel</b> — place value, digit-by-digit algorithms, arithmetic of fractions, proportion, and solving unknowns by undoing steps.</p>
+        <p style="margin:0">The foundations of school arithmetic, of the algorithms inside computer arithmetic, and of elementary algebra.</p></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#c8c3e0;border-top:1px solid #4a5598;padding-top:10px">
+      <span>Submitted to <b style="color:#fdf6e3">Dr. Prajakti Gokhale</b></span>
+      <span>Bodhit Mehta · Bhavya Pareek · Harshwardhan Jaigude</span></div>
+  </div>
+</section>
+
+</div></div></div>
+
+<div id="nav">
+  <button id="ovbtn" title="Slide overview (G)">☰ <span>Overview</span></button>
+  <button id="prev" title="Previous slide (←)">◀ <span>Prev</span></button>
+  <div id="navinfo"></div>
+  <button id="next" title="Next slide (→)"><span>Next</span> ▶</button>
+  <button id="fsbtn" title="Full screen (F)">⛶ <span>Full screen</span></button>
+  <button id="helpbtn" title="Keyboard help (?)">? <span>Help</span></button>
+</div>
+
+<div id="overview"><button class="xbtn">Close ✕</button><h3>Slide overview</h3><div class="ovgrid" id="ovgrid"></div></div>
+<div id="help"><button class="xbtn">Close ✕</button><h3>Presenting controls</h3>
+  <div class="keys">
+    <kbd>→</kbd><span>Next slide (also Page Down)</span><kbd>←</kbd><span>Previous slide (also Page Up)</span>
+    <kbd>↓</kbd><span>Reveal the next step of the method on this slide</span><kbd>↑</kbd><span>Hide the last revealed step</span>
+    <kbd>Space</kbd><span>Reveal the next step; when all steps are shown, go to the next slide</span><kbd>Shift + Space</kbd><span>Step back, then previous slide</span>
+    <kbd>G</kbd><span>Slide overview</span><kbd>F</kbd><span>Full screen on/off</span><kbd>Home / End</kbd><span>First / last slide</span><kbd>Esc</kbd><span>Close overview, help or the method index</span>
+  </div>
+  <h3 style="margin-top:30px">On every method slide</h3>
+  <div class="keys" style="font-size:15px"><kbd>Tabs</kbd><span>Switch between the methods of the slide</span><kbd>Inputs</kbd><span>Type your own numbers, press Enter or “Show worked solution”</span><kbd>Presets</kbd><span>Load the example exactly as it appears in the PDF</span><kbd>Step-by-step</kbd><span>On: the flowchart fills in one stage at a time. Off: everything is shown at once</span></div>
+</div>
+<script>
+/* ============================================================
+   CORE — exact arithmetic (BigInt + rationals), parsing, HTML helpers
+   ============================================================ */
+const GT = {};
+(function () {
+'use strict';
+class UErr extends Error {}            // user-input error (shown politely)
+GT.UErr = UErr;
+
+const abs = a => (a < 0n ? -a : a);
+const gcd = (a, b) => { a = abs(a); b = abs(b); while (b) { [a, b] = [b, a % b]; } return a; };
+const lcm = (a, b) => (a / gcd(a, b)) * b;
+const N = x => {                         // thousands separators, true minus sign
+  let s = (typeof x === 'bigint' ? x : BigInt(x)).toString();
+  const neg = s[0] === '-'; if (neg) s = s.slice(1);
+  s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '−' : '') + s;
+};
+const isqrt = n => { if (n < 2n) return n; let x = BigInt(Math.floor(Math.sqrt(Number(n)))); while (x * x > n) x--; while ((x + 1n) * (x + 1n) <= n) x++; return x; };
+const icbrt = n => { if (n < 2n) return n; let x = BigInt(Math.floor(Math.cbrt(Number(n)))); while (x * x * x > n) x--; while ((x + 1n) ** 3n <= n) x++; return x; };
+
+/* ---------- rationals ---------- */
+const Q = (n, d = 1n) => {
+  n = BigInt(n); d = BigInt(d);
+  if (d === 0n) throw new UErr('A denominator cannot be zero.');
+  if (d < 0n) { n = -n; d = -d; }
+  const g = gcd(n, d) || 1n;
+  return { n: n / g, d: d / g };
+};
+const qadd = (a, b) => Q(a.n * b.d + b.n * a.d, a.d * b.d);
+const qsub = (a, b) => Q(a.n * b.d - b.n * a.d, a.d * b.d);
+const qmul = (a, b) => Q(a.n * b.n, a.d * b.d);
+const qdiv = (a, b) => { if (b.n === 0n) throw new UErr('Division by zero is undefined.'); return Q(a.n * b.d, a.d * b.n); };
+const qcmp = (a, b) => { const x = a.n * b.d, y = b.n * a.d; return x < y ? -1 : x > y ? 1 : 0; };
+const qeq = (a, b) => qcmp(a, b) === 0;
+const qint = a => a.d === 1n;
+const qsum = list => list.reduce(qadd, Q(0));
+const qpow = (a, p) => Q(a.n ** BigInt(p), a.d ** BigInt(p));
+const qnum = q => Number(q.n) / Number(q.d);
+
+/* ---------- HTML renderers ---------- */
+const fr = (n, d) => `<span class="fr"><span>${N(n)}</span><span>${N(d)}</span></span>`;
+const frt = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;   // fraction from ready-made text
+const qh = q => (qint(q) ? N(q.n) : (q.n < 0n ? '−' : '') + fr(abs(q.n), q.d));          // simple/improper
+const mh = q => {                                                                          // mixed number
+  const neg = q.n < 0n, n = abs(q.n), w = n / q.d, r = n % q.d;
+  let s;
+  if (r === 0n) s = N(w); else if (w === 0n) s = fr(r, q.d); else s = `${N(w)}${fr(r, q.d)}`;
+  return (neg ? '−' : '') + s;
+};
+const both = q => (qint(q) ? N(q.n) : `${qh(q)}${q.n > q.d ? ` <span class="eq">=</span> ${mh(q)}` : ''}`);
+const sup = (b, p) => `${b}<sup>${p}</sup>`;
+const em = t => `<b class="v">${t}</b>`;                  // emphasised value
+const dim = t => `<span class="dim">${t}</span>`;
+const op = o => `<span class="op">${o}</span>`;
+
+/* ---------- parsing ---------- */
+const UNI = { '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4', '⅕': '1/5', '⅗': '3/5', '⅘': '4/5', '⅙': '1/6', '⅛': '1/8' };
+function parseQ(str, label = 'Value') {
+  let s = String(str).trim().replace(/,/g, '').replace(/[½⅓⅔¼¾⅕⅗⅘⅙⅛]/g, m => ' ' + UNI[m]).trim().replace(/\s+/g, ' ');
+  let m;
+  const bad = () => new UErr(`${label}: enter a whole number (21), a fraction (3/4) or a mixed number (3 1/2).`);
+  if ((m = /^(\d+) (\d+)\/(\d+)$/.exec(s))) { const d = BigInt(m[3]); if (d === 0n) throw bad(); return Q(BigInt(m[1]) * d + BigInt(m[2]), d); }
+  if ((m = /^(\d+)\/(\d+)$/.exec(s))) { const d = BigInt(m[2]); if (d === 0n) throw bad(); return Q(BigInt(m[1]), d); }
+  if ((m = /^(\d+)\.(\d+)$/.exec(s))) return Q(BigInt(m[1] + m[2]), 10n ** BigInt(m[2].length));
+  if ((m = /^\d+$/.exec(s))) return Q(BigInt(s));
+  throw bad();
+}
+function parseExpr(str, label = 'Value') {          // sums/differences of mixed numbers, e.g. "5 - 1/3"
+  const s = String(str).replace(/−/g, '-').trim();
+  const parts = s.split(/\s*([+\-])\s+|\s*([+\-])(?=\d)/).filter(x => x !== undefined && x !== '');
+  const terms = []; let sign = 1, expectNum = true;
+  for (const p of parts) {
+    if (p === '+' || p === '-') { if (expectNum && terms.length) throw new UErr(`${label}: check the + and − signs.`); sign = p === '-' ? -1 : 1; expectNum = true; continue; }
+    terms.push({ sign, q: parseQ(p, label) }); sign = 1; expectNum = false;
+  }
+  if (!terms.length) throw new UErr(`${label}: enter a number or an expression such as 5 - 1/3.`);
+  let v = Q(0); terms.forEach((t, i) => { v = t.sign > 0 ? qadd(v, t.q) : qsub(v, t.q); });
+  if (v.n < 0n) throw new UErr(`${label}: the result must not be negative.`);
+  return { value: v, terms };
+}
+const exprH = e => e.terms.map((t, i) => (i === 0 ? (t.sign < 0 ? '−' : '') : ` ${t.sign < 0 ? '−' : '+'} `) + mh(t.q)).join('');
+function parseN(str, label = 'Value', { min = 0n, max = 10n ** 18n } = {}) {
+  const s = String(str).replace(/[,\s]/g, '');
+  if (!/^\d+$/.test(s)) throw new UErr(`${label}: enter a whole number (digits only).`);
+  const v = BigInt(s);
+  if (v < min || v > max) throw new UErr(`${label}: enter a whole number from ${N(min)} to ${N(max)}.`);
+  return v;
+}
+function parseList(str, label, fn, { min = 1, max = 12 } = {}) {
+  const parts = String(str).split(/[;,]/).map(x => x.trim()).filter(Boolean);
+  if (parts.length < min || parts.length > max) throw new UErr(`${label}: enter ${min === max ? min : `${min} to ${max}`} values separated by commas.`);
+  return parts.map(p => fn(p, label));
+}
+const digitsOf = n => n.toString().split('').map(Number);
+const place = k => ['units', 'tens', 'hundreds', 'thousands'][k] || `10<sup>${k}</sup> place`;
+const step = (opName, m, o, why) => ({ op: opName, m, o, why });
+
+/* palette used by bar-type diagrams (chalk colours on the slate board) */
+const CH = ['#ffd166', '#ef8354', '#06d6a0', '#4cc9f0', '#f78fb3', '#c3b1e1', '#b8e986', '#ff9f9f'];
+
+GT.core = { abs, gcd, lcm, N, isqrt, icbrt, Q, qadd, qsub, qmul, qdiv, qcmp, qeq, qint, qsum, qpow, qnum, fr, frt, qh, mh, both, sup, em, dim, op, parseQ, parseExpr, exprH, parseN, parseList, digitsOf, place, step, CH };
+})();
+
+(function () {
+/* ============================================================
+   METHODS 1–18  (units, + − ×, ÷, squares, cubes, roots)
+   Each method: inputs → run() → steps + result + visual(res,k)
+   ============================================================ */
+const { abs, gcd, lcm, N, isqrt, icbrt, Q, qadd, qsub, qmul, qdiv, qcmp, qeq, qint, qsum, qpow, qnum, fr, frt, qh, mh, both, sup, em, dim, op,
+  parseQ, parseExpr, exprH, parseN, parseList, digitsOf, place, step, CH } = GT.core;
+
+/* ---------- shared diagram helpers ---------- */
+const vt = t => `<div class="vt">${t}</div>`;
+const bar = segs => {
+  const tot = segs.reduce((a, s) => a + s.w, 0) || 1;
+  return `<div class="bar">${segs.map(s => {
+    const p = Math.max((s.w / tot) * 100, 0.9);
+    return `<i style="flex:${p} 1 0;background:${s.c}" title="${(s.title || '').replace(/<[^>]+>/g, '')}">${s.w / tot > 0.1 && s.t ? `<em>${s.t}</em>` : ''}</i>`;
+  }).join('')}</div>`;
+};
+const legend = items => `<div class="lg">${items.map(i => `<span class="lg-i"><b style="background:${i.c}"></b>${i.t}</span>`).join('')}</div>`;
+const chain = items => `<div class="chain">${items.map((it, i) => `${i ? `<div class="ca"><span>${it.arrow || ''}</span><s></s></div>` : ''}<div class="cb ${it.cls || ''}">${it.t}</div>`).join('')}</div>`;
+const grayIf = (cond, html) => (cond ? html : `<div class="ghost">${html}</div>`);
+const pl = (n, w) => (n === 1n || n === 1 ? w : w + 's');
+const toDigitsBig = n => digitsOf(n);
+
+const M = [];   // method registry (index+1 === method number)
+GT.methods = M;
+const def = o => { o.id = M.length + 1; M.push(o); return o; };
+
+/* =====================  1. Place names  ===================== */
+const PLACES = ['eka', 'daśa', 'śata', 'sahasra', 'ayuta', 'lakṣa', 'prayuta', 'koṭi', 'arbuda', 'padma', 'kharva', 'nikharva', 'mahāsaroja', 'śaṅku', 'samudra', 'antya', 'madhya', 'parārdha'];
+def({
+  slide: 5, cat: 'Foundations', title: 'Place names (Paribhāṣā)', skt: 'paribhāṣā · sthāna-nāma', kap: 'B', pdf: '§5.1 · p.5', docx: '6.1 Units',
+  about: 'Śrīpati begins with eighteen names of decimal places, each ten times the last, from eka (1) to parārdha (10¹⁷).',
+  inputs: [{ id: 'k', label: 'Power of ten (0–17)', def: '7', w: 'sm' }],
+  presets: [{ label: 'koṭi · 10⁷', vals: { k: '7' } }, { label: 'parārdha · 10¹⁷', vals: { k: '17' } }, { label: 'daśa-koṭi note · 10⁸', vals: { k: '8' } }],
+  run(v) {
+    const k = Number(parseN(v.k, 'Power of ten', { max: 17n }));
+    const steps = [];
+    for (let i = 1; i <= k; i++) steps.push(step('Multiply by ten', `${PLACES[i - 1]} ${op('×')} 10 ${op('=')} ${em(PLACES[i])}`, sup('10', i)));
+    const flags = k === 8 ? ['Siṃhatilaka gives synonyms for twelve of these names, such as <i>daśa-koṭi</i> (“ten crore”) for <i>arbuda</i> (PDF §5.1).'] : [];
+    return { k, steps, flags, input: `Start at <i>eka</i> = 1; go up to ${sup('10', k)}`, result: `${sup('10', k)} ${op('=')} ${N(10n ** BigInt(k))} ${op('=')} ${em('<i>' + PLACES[k] + '</i>')}` };
+  },
+  vis(r, k) {
+    return vt('The eighteen places — each ten times the last') + `<div class="ladder">${PLACES.map((p, i) =>
+      `<div class="chip ${i <= k ? 'on' : ''} ${i === k ? 'cur' : ''}"><small>10<sup>${i}</sup></small><b>${p}</b></div>`).join('')}</div>`;
+  }
+});
+
+/* =====================  2. Units  ===================== */
+const CHAINS = {
+  money: { name: 'Money', u: [['dramma', 16], ['paṇa', 4], ['kākiṇī', 20], ['kapardika']] },
+  gold: { name: 'Gold', u: [['gadyāṇaka', 2], ['dharaṇa', 8], ['niṣpāva', 6], ['yava']] },
+};
+def({
+  slide: 5, cat: 'Foundations', title: 'Units of money and gold', skt: 'paribhāṣā · māna', kap: 'B', pdf: '§5.1 · p.5', docx: '6.1 Units',
+  about: 'Money: 20 kapardikas make a kākiṇī, 4 kākiṇīs a paṇa, 16 paṇas a dramma. Gold: 6 yavas make a niṣpāva, 8 niṣpāvas a dharaṇa, 2 dharaṇas a gadyāṇaka. Convert down the table by multiplying.',
+  inputs: [{ id: 'c', label: 'Table', type: 'select', options: [['money', 'Money (dramma → kapardika)'], ['gold', 'Gold (gadyāṇaka → yava)']], def: 'money' },
+    { id: 'q', label: 'Quantity of the largest unit', def: '1', w: 'sm' }],
+  presets: [{ label: 'Worked: 1 dramma (PDF)', vals: { c: 'money', q: '1' } }, { label: 'Gold chain (same rule)', vals: { c: 'gold', q: '1' } }],
+  run(v) {
+    const q = parseN(v.q, 'Quantity', { min: 1n, max: 1000000n });
+    const ch = CHAINS[v.c] || CHAINS.money; const u = ch.u;
+    let cur = q; const steps = []; const vals = [q];
+    for (let i = 0; i < u.length - 1; i++) {
+      const f = BigInt(u[i][1]); cur *= f; vals.push(cur);
+      steps.push(step(`Convert ${u[i][0]}s → ${u[i + 1][0]}s`, `${N(vals[i])} ${u[i][0]}${vals[i] === 1n ? '' : 's'} ${op('×')} ${f} ${op('=')} ${em(N(cur) + ' ' + pl(cur, u[i + 1][0]))}`));
+    }
+    const prod = u.slice(0, -1).map(x => x[1]).join(' × ');
+    const flags = v.c === 'money' ? ['This is why prices in later chapters are written in a mixed form, e.g. “59 drammas, 14 paṇas and 17 ⁷⁄₉ kapardikas” (PDF §5.1).'] : ['PDF gives the gold table; the product for the whole chain is the same rule applied to it (symbolic demonstration).'];
+    return { ch, vals, steps, flags, input: `${N(q)} ${u[0][0]}${q === 1n ? '' : 's'}`, result: `${N(q)} ${u[0][0]} ${op('=')} ${prod} ${op('=')} ${em(N(cur) + ' ' + pl(cur, u[u.length - 1][0]))}` };
+  },
+  vis(r, k) {
+    const u = r.ch.u;
+    const items = u.map((x, i) => ({ t: `<small>${i <= k ? N(r.vals[i]) : '?'}</small><b>${x[0]}</b>`, arrow: i ? `× ${u[i - 1][1]}` : '', cls: i <= k ? 'on' : '' }));
+    return vt('Convert down the table: each unit × its multiplier') + chain(items);
+  }
+});
+
+/* =====================  3. Addition  ===================== */
+def({
+  slide: 5, cat: 'Foundations', title: 'Addition: krama and utkrama', skt: 'saṅkalita · krama / utkrama', kap: '1', pdf: '§5.2 · p.5', docx: '6.2 Addition',
+  about: 'Two methods are named: krama and utkrama, which Siṃhatilaka explains as adding from top to bottom and from bottom to top. Either way the total is the same.',
+  inputs: [{ id: 'list', label: 'Numbers to add (comma-separated)', def: '7, 8, 9, 16, 93, 60, 76, 50', w: 'lg' }],
+  presets: [{ label: 'Ex. 1: 7+8+…+50', vals: { list: '7, 8, 9, 16, 93, 60, 76, 50' } }, { label: 'Ex. 2–3: 27+21+32+15+5', vals: { list: '27, 21, 32, 15, 5' } }],
+  run(v) {
+    const parts = String(v.list).split(/[,;+\s]+/).filter(Boolean);
+    if (parts.length < 2 || parts.length > 12) throw new GT.UErr('Numbers: enter 2 to 12 whole numbers separated by commas.');
+    const a = parts.map(p => parseN(p, 'Numbers', { max: 10n ** 9n }));
+    const run1 = []; let s = 0n; a.forEach(x => { s += x; run1.push(s); });
+    const rev = [...a].reverse(); const run2 = []; s = 0n; rev.forEach(x => { s += x; run2.push(s); });
+    const tot = run1[run1.length - 1];
+    const chainTxt = rr => rr.map((x, i) => (i === rr.length - 1 ? em(N(x)) : N(x))).join(` ${op('→')} `);
+    const steps = [
+      step('Krama — add from top to bottom', chainTxt(run1), 'running totals'),
+      step('Utkrama — add from bottom to top', chainTxt(run2), 'running totals'),
+      step('Compare the two totals', `${N(run1[run1.length - 1])} ${op('=')} ${N(run2[run2.length - 1])}`, 'the same'),
+    ];
+    return { a, run1, run2, tot, steps, input: a.map(N).join(' + '), result: `${a.map(N).join(' + ')} ${op('=')} ${em(N(tot))}` };
+  },
+  vis(r, k) {
+    const col = (arr, run, down, show) => `<div class="addcol ${show ? '' : 'ghosted'}"><div class="addh">${down ? '↓ krama' : '↑ utkrama'}</div>${arr.map((x, i) => `<div class="addr"><span>${N(x)}</span><b>${N(run[i])}</b></div>`).join('')}</div>`;
+    const rev = [...r.a].reverse();
+    return vt('Same numbers, two directions — running total on the right') + `<div class="addwrap">${col(r.a, r.run1, true, k >= 1)}${col(rev, r.run2, false, k >= 2)}</div>` + grayIf(k >= 3, `<div class="addeq">${N(r.tot)} = ${N(r.tot)}  ✓</div>`);
+  }
+});
+
+/* =====================  4. Subtraction  ===================== */
+def({
+  slide: 5, cat: 'Foundations', title: 'Subtraction: two layouts', skt: 'vyavakalita', kap: '2', pdf: '§5.2 · p.5', docx: '6.2 Subtraction',
+  about: 'For subtraction Siṃhatilaka mentions placing the subtrahend below the minuend, and the reverse. The check (DOCX): the result plus the subtrahend gives back the minuend.',
+  inputs: [{ id: 'a', label: 'Minuend', def: '1000', w: 'sm' }, { id: 'b', label: 'Subtrahend', def: '319', w: 'sm' },
+    { id: 'lay', label: 'Layout', type: 'select', options: [['below', 'Subtrahend below minuend'], ['above', 'Minuend below subtrahend (reverse)']], def: 'below' }],
+  presets: [{ label: 'Ex.: 1000 − 319', vals: { a: '1000', b: '319' } }, { label: 'Ex.: 1000 − 100', vals: { a: '1000', b: '100' } }],
+  run(v) {
+    const a = parseN(v.a, 'Minuend', { max: 10n ** 12n }), b = parseN(v.b, 'Subtrahend', { max: 10n ** 12n });
+    if (b > a) throw new GT.UErr('Subtrahend: this demonstration needs a subtrahend no larger than the minuend.');
+    const d = a - b; const rev = v.lay === 'above';
+    const steps = [
+      step(rev ? 'Place the minuend below the subtrahend' : 'Place the subtrahend below the minuend', `${N(rev ? b : a)} / ${N(rev ? a : b)}`, 'layout'),
+      step('Subtract', `${N(a)} ${op('−')} ${N(b)} ${op('=')} ${em(N(d))}`),
+      step('Check by adding back', `${N(d)} ${op('+')} ${N(b)} ${op('=')} ${N(d + b)} ${d + b === a ? '✓' : ''}`, 'DOCX check'),
+    ];
+    return { a, b, d, rev, steps, input: `${N(a)} − ${N(b)}`, result: `${N(a)} ${op('−')} ${N(b)} ${op('=')} ${em(N(d))}` };
+  },
+  vis(r, k) {
+    const top = r.rev ? r.b : r.a, bot = r.rev ? r.a : r.b;
+    return vt(r.rev ? 'Reverse layout: minuend written below the subtrahend' : 'Layout: subtrahend below the minuend') +
+      `<div class="stack">${grayIf(k >= 1, `<div class="sr"><span>${r.rev ? 'subtrahend' : 'minuend'}</span><b>${N(top)}</b></div><div class="sr"><span>${r.rev ? 'minuend' : 'subtrahend'}</span><b>− ${N(bot)}</b></div>`)}
+      <div class="sline"></div>${grayIf(k >= 2, `<div class="sr res"><span>difference</span><b>${N(r.d)}</b></div>`)}${grayIf(k >= 3, `<div class="sr chk"><span>check</span><b>${N(r.d)} + ${N(r.b)} = ${N(r.a)}</b></div>`)}</div>`;
+  }
+});
+
+/* =====================  5. Kapāṭa-sandhi (lattice)  ===================== */
+function latticeData(a, b) {
+  const ad = digitsOf(a), bd = digitsOf(b), R = ad.length, C = bd.length, D = R + C;
+  const cells = ad.map(x => bd.map(y => x * y));
+  const contrib = Array.from({ length: D }, () => []);
+  for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) {
+    const u = (R - 1 - i) + (C - 1 - j), t = cells[i][j] >= 10 ? Math.floor(cells[i][j] / 10) : 0, un = cells[i][j] % 10;
+    contrib[u].push({ v: un, i, j, tens: false });
+    contrib[u + 1].push({ v: t, i, j, tens: true });
+  }
+  // order contributions as in the PDF: scan boxes (a-digit outer, b-digit inner); within a diagonal keep that scan order
+  const order = (x, y) => (x.i - y.i) || (x.j - y.j) || (x.tens - y.tens);
+  contrib.forEach(c => c.sort(order));
+  const sums = contrib.map(c => c.reduce((s, x) => s + x.v, 0));
+  const rows = []; let carry = 0; const digs = [];
+  for (let p = 0; p < D; p++) { const tot = sums[p] + carry; rows.push({ p, sum: sums[p], cin: carry, tot, dig: tot % 10, cout: Math.floor(tot / 10) }); digs.push(tot % 10); carry = Math.floor(tot / 10); }
+  while (carry > 0) { digs.push(carry % 10); rows.push({ p: rows.length, sum: 0, cin: carry, tot: carry, dig: carry % 10, cout: Math.floor(carry / 10), extra: true }); carry = Math.floor(carry / 10); }
+  const out = digs.slice().reverse(); while (out.length > 1 && out[0] === 0) out.shift();
+  return { ad, bd, R, C, D, cells, contrib, sums, rows, digs, product: BigInt(out.join('')) };
+}
+function latticeSVG(L, k) {
+  const { R, C, D } = L;
+  const cs = Math.min(78, Math.floor(400 / C), Math.floor(330 / R));
+  const ml = 44, mt = 42, mr = 44, mb = 40;
+  const W = ml + C * cs + mr, H = mt + R * cs + mb;
+  const col = p => CH[p % CH.length];
+  let s = `<svg class="lat" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lattice multiplication diagram">`;
+  L.bd.forEach((d, j) => { s += `<text x="${ml + j * cs + cs / 2}" y="${mt - 14}" class="ld" text-anchor="middle">${d}</text>`; });
+  L.ad.forEach((d, i) => { s += `<text x="${ml + C * cs + 22}" y="${mt + i * cs + cs / 2 + 8}" class="ld" text-anchor="middle">${d}</text>`; });
+  for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) {
+    const x = ml + j * cs, y = mt + i * cs, v = L.cells[i][j], t = Math.floor(v / 10), u = v % 10;
+    const up = (R - 1 - i) + (C - 1 - j);
+    s += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" class="lc"/><line x1="${x + cs}" y1="${y}" x2="${x}" y2="${y + cs}" class="lg2"/>`;
+    if (k >= 1) s += `<text x="${x + cs * 0.27}" y="${y + cs * 0.43}" class="lt" fill="${col(up + 1)}" text-anchor="middle" font-size="${cs * 0.36}">${t}</text><text x="${x + cs * 0.72}" y="${y + cs * 0.85}" class="lt" fill="${col(up)}" text-anchor="middle" font-size="${cs * 0.36}">${u}</text>`;
+  }
+  if (k >= 2) for (let p = 0; p < D; p++) {
+    let x, y, anchor = 'middle';
+    if (p <= C - 1) { x = ml + (C - 1 - p) * cs + cs * 0.72; y = mt + R * cs + 22; }
+    else { const m = p - C, r = R - 1 - m; x = ml - 12; y = mt + r * cs + cs * 0.38; anchor = 'end'; }
+    s += `<text x="${x}" y="${y}" class="ls" fill="${col(p)}" text-anchor="${anchor}">${L.sums[p]}</text>`;
+  }
+  return s + '</svg>';
+}
+const prodDigits = (L, k) => {
+  const n = L.rows.length; const shown = k >= 3;
+  const ds = L.digs.slice().reverse(); const cols = L.rows.slice().reverse();
+  return `<div class="pdig ${shown ? '' : 'ghosted'}"><span>Product digits (left → right):</span>${ds.map((d, i) => `<b style="color:${CH[cols[i].p % CH.length]}">${d}</b>`).join('')}</div>`;
+};
+def({
+  slide: 6, cat: 'Multiplication', title: 'Kapāṭa-sandhi: the door-joint', skt: 'kapāṭa-sandhi', kap: '3', pdf: '§5.2 · p.5–6', docx: '6.2 Multiplication — door-joint',
+  about: 'The multiplier is placed below the multiplicand like the meeting of two door leaves; a box is drawn for each pair of digits and split by a diagonal into tens and units. The sums are taken along the diagonals from the right.',
+  inputs: [{ id: 'a', label: 'Multiplicand', def: '21', w: 'sm' }, { id: 'b', label: 'Multiplier', def: '96', w: 'sm' }],
+  presets: [{ label: '21 × 96 (PDF walk-through)', vals: { a: '21', b: '96' } }, { label: 'Ex. 8: 12,987,013 × 77', vals: { a: '12987013', b: '77' } }],
+  run(v) {
+    const a = parseN(v.a, 'Multiplicand', { min: 1n, max: 999999999n }), b = parseN(v.b, 'Multiplier', { min: 1n, max: 999999n });
+    const L = latticeData(a, b);
+    const prods = []; L.ad.forEach((x, i) => L.bd.forEach((y, j) => prods.push(`${x}×${y} = ${String(L.cells[i][j]).padStart(2, '0')}`)));
+    const diag = L.sums.map((s, p) => { const t = L.contrib[p].map(c => c.v); return `${dim('diag ' + (p + 1))} ${t.length > 1 ? t.join(' + ') + ' = ' : ''}${em(s)}`; });
+    const carry = L.rows.map(r => `${r.cin ? `${r.sum} + ${r.cin}(carry) = ${r.tot}` : `${r.tot}`} ${op('→')} write ${em(r.dig)}${r.cout ? `, carry ${r.cout}` : ''}`);
+    const steps = [
+      step('Draw a box for each digit pair; fill tens | units', prods.join('&emsp;'), 'split by a diagonal'),
+      step('Add along the diagonals, from the right', diag.join('<br>')),
+      step('Carry from the right', carry.join('<br>')),
+      step('Read the digits off', `${em(N(L.product))}`, 'left → right'),
+    ];
+    if (L.product !== a * b) throw new Error('lattice mismatch');
+    return { L, a, b, steps, input: `${N(a)} × ${N(b)}`, result: `${N(a)} ${op('×')} ${N(b)} ${op('=')} ${em(N(L.product))}` };
+  },
+  vis(r, k) { return vt('The lattice — digits coloured by the diagonal they feed') + latticeSVG(r.L, k) + prodDigits(r.L, k); }
+});
+
+/* =====================  6. Tatstha (cross-multiplication)  ===================== */
+function tatsthaData(a, b) {
+  const ad = digitsOf(a).reverse(), bd = digitsOf(b).reverse();   // index 0 = units
+  const cols = []; let carry = 0; const digs = [];
+  const K = ad.length + bd.length - 1;
+  for (let k = 0; k < K; k++) {
+    const pairs = [];
+    for (let i = Math.min(k, ad.length - 1); i >= 0; i--) { const j = k - i; if (j >= 0 && j < bd.length) pairs.push({ i, j, v: ad[i] * bd[j] }); }
+    const sum = pairs.reduce((s, p) => s + p.v, 0), tot = sum + carry;
+    cols.push({ k, pairs, sum, cin: carry, tot, dig: tot % 10, cout: Math.floor(tot / 10) }); digs.push(tot % 10); carry = Math.floor(tot / 10);
+  }
+  let k = K; while (carry > 0) { cols.push({ k, pairs: [], sum: 0, cin: carry, tot: carry, dig: carry % 10, cout: Math.floor(carry / 10), extra: true }); digs.push(carry % 10); carry = Math.floor(carry / 10); k++; }
+  const out = digs.slice().reverse(); while (out.length > 1 && out[0] === 0) out.shift();
+  return { ad, bd, cols, product: BigInt(out.join('')) };
+}
+function crossSVG(T, kk) {
+  const La = T.ad.length, Lb = T.bd.length, Lm = Math.max(La, Lb);
+  const dx = Math.min(60, Math.floor(380 / Lm)), xr = 56 + (Lm - 1) * dx, W = xr + 56;
+  const yt = 46, yb = 150, yr = 214;
+  const ax = i => xr - i * dx, bx = j => xr - j * dx;
+  let s = `<svg class="lat" viewBox="0 0 ${W} 250" role="img" aria-label="Cross-multiplication diagram">`;
+  T.cols.forEach((c, idx) => {
+    if (idx + 1 > kk || c.extra) return;
+    const cur = idx + 1 === kk;
+    c.pairs.forEach(p => { s += `<line x1="${ax(p.i)}" y1="${yt + 12}" x2="${bx(p.j)}" y2="${yb - 22}" class="xl ${cur ? 'cur' : ''}" stroke="${CH[idx % CH.length]}"/>`; });
+  });
+  T.ad.forEach((d, i) => { s += `<text x="${ax(i)}" y="${yt}" class="ld" text-anchor="middle">${d}</text>`; });
+  T.bd.forEach((d, j) => { s += `<text x="${bx(j)}" y="${yb}" class="ld" text-anchor="middle">${d}</text>`; });
+  s += `<text x="8" y="${yt - 28}" class="xlab">multiplicand</text><text x="8" y="${yb + 32}" class="xlab">multiplier</text><text x="8" y="${yr + 40}" class="xlab">product digits (each under its crossing)</text>`;
+  T.cols.forEach((c, idx) => { if (idx + 1 > kk) return; const x = xr - (c.k * dx) / 2; s += `<circle cx="${x}" cy="${yr}" r="15" class="xc" stroke="${CH[idx % CH.length]}"/><text x="${x}" y="${yr + 7}" class="xd" text-anchor="middle" fill="${CH[idx % CH.length]}">${c.dig}</text>`; });
+  return s + `</svg>`;
+}
+def({
+  slide: 6, cat: 'Multiplication', title: 'Tatstha: staying in place', skt: 'tatstha · tiryag-guṇana / vajrābhyāsa', kap: '3', pdf: '§5.2 · p.5–6', docx: '6.2 Multiplication — tatstha',
+  about: 'Tatstha (“staying in place”) keeps the multiplier steady and compares with cross-multiplication (tiryag-guṇana, vajrābhyāsa): for each place, the digit products that land there are added, with a carry.',
+  inputs: [{ id: 'a', label: 'Multiplicand', def: '21', w: 'sm' }, { id: 'b', label: 'Multiplier', def: '96', w: 'sm' }],
+  presets: [{ label: '21 × 96 (DOCX)', vals: { a: '21', b: '96' } }, { label: 'Ex. 5: 21,586 × 96', vals: { a: '21586', b: '96' } }],
+  run(v) {
+    const a = parseN(v.a, 'Multiplicand', { min: 1n, max: 999999999n }), b = parseN(v.b, 'Multiplier', { min: 1n, max: 999999999n });
+    const T = tatsthaData(a, b);
+    const steps = T.cols.map(c => {
+      const nm = c.extra ? `Carry → ${place(c.k)}` : `${place(c.k)[0].toUpperCase() + place(c.k).slice(1)}`;
+      const lhs = c.extra ? `carry ${c.cin}` : c.pairs.map(p => `${T.ad[p.i]}×${T.bd[p.j]}`).join(' + ') + (c.cin ? ` + ${c.cin}` : '') + ` ${op('=')} ${c.tot}`;
+      return step(nm, `${lhs} ${op('→')} write ${em(c.dig)}${c.cout ? `, carry ${c.cout}` : ''}`);
+    });
+    if (T.product !== a * b) throw new Error('tatstha mismatch');
+    return { T, a, b, steps, input: `${N(a)} × ${N(b)}`, result: `${N(a)} ${op('×')} ${N(b)} ${op('=')} ${em(N(T.product))}` };
+  },
+  vis(r, k) { return vt('Cross-multiplication — lines join the digit pairs landing in one place') + crossSVG(r.T, k); }
+});
+
+/* =====================  7. Sthāna-vibhāga  ===================== */
+def({
+  slide: 6, cat: 'Multiplication', title: 'Sthāna-vibhāga: split the multiplier', skt: 'sthāna-vibhāga', kap: '3', pdf: '§5.2 · p.6', docx: '6.2 Multiplication — sthāna-vibhāga',
+  about: 'The multiplier is split — into its digits, or into factors. Each part multiplies the multiplicand and the partial products are combined.',
+  inputs: [{ id: 'a', label: 'Multiplicand', def: '21', w: 'sm' }, { id: 'b', label: 'Multiplier', def: '96', w: 'sm' },
+    { id: 'f', label: 'Factor of the multiplier (optional)', def: '8', w: 'sm' }],
+  presets: [{ label: '21 × 96, 96 = 8 × 12 (DOCX)', vals: { a: '21', b: '96', f: '8' } }, { label: 'digit split only', vals: { a: '21', b: '96', f: '' } }],
+  run(v) {
+    const a = parseN(v.a, 'Multiplicand', { min: 1n, max: 999999999n }), b = parseN(v.b, 'Multiplier', { min: 1n, max: 9999n });
+    const bd = digitsOf(b); const parts = [];
+    bd.forEach((d, i) => { if (d) parts.push(BigInt(d) * 10n ** BigInt(bd.length - 1 - i)); });
+    const partial = parts.map(p => a * p);
+    const steps = [
+      step('Reading 1 — split the multiplier by place', `${N(b)} ${op('=')} ${parts.map(N).join(' + ')}`, 'its digits'),
+      step('Multiply each part', parts.map((p, i) => `${N(a)}×${N(p)} ${op('=')} ${em(N(partial[i]))}`).join('<br>')),
+      step('Add the partial products', `${partial.map(N).join(' + ')} ${op('=')} ${em(N(a * b))}`),
+    ];
+    let fac = null; const fs = String(v.f).trim();
+    if (fs) {
+      const f = parseN(fs, 'Factor', { min: 2n, max: 9999n });
+      if (b % f !== 0n) throw new GT.UErr(`Factor: ${N(f)} does not divide ${N(b)} exactly — choose a factor of the multiplier.`);
+      const g = b / f; fac = { f, g, p1: a * f };
+      steps.push(step('Reading 2 — split the multiplier into factors', `${N(b)} ${op('=')} ${N(f)} × ${N(g)}`, 'its factors'),
+        step('Multiply by the first factor', `${N(a)}×${N(f)} ${op('=')} ${em(N(a * f))}`),
+        step('Multiply by the second factor', `${N(a * f)}×${N(g)} ${op('=')} ${em(N(a * f * g))}`),
+        step('Both readings agree', `${N(a * b)} ${op('=')} ${N(a * f * g)}`, 'same product'));
+    }
+    return { a, b, parts, partial, fac, steps, input: `${N(a)} × ${N(b)}`, result: `${N(a)} ${op('×')} ${N(b)} ${op('=')} ${em(N(a * b))}` };
+  },
+  vis(r, k) {
+    const colors = [CH[0], CH[1], CH[2], CH[3]];
+    const A = r.parts.length ? bar(r.parts.map((p, i) => ({ w: Number(p), c: colors[i % 4], t: `×${N(p)}`, title: N(p) }))) : '';
+    let s = vt(`Reading 1: the multiplier ${N(r.b)} cut by place — each piece × ${N(r.a)}`) + grayIf(k >= 1, `<div class="areaH"><span>multiplier ${N(r.b)}</span>${A}</div>`) +
+      grayIf(k >= 2, legend(r.parts.map((p, i) => ({ c: colors[i % 4], t: `${N(r.a)} × ${N(p)} = ${N(r.partial[i])}` }))));
+    if (r.fac) {
+      const g = Number(r.fac.g), shown = Math.min(g, 24);
+      s += vt(`Reading 2: ${N(r.fac.g)} blocks of ${N(r.fac.p1)}`) + grayIf(k >= 5, `<div class="blocks">${Array.from({ length: shown }, (_, i) => `<i style="background:${CH[i % 2 ? 2 : 3]}"></i>`).join('')}${g > shown ? '<span>…</span>' : ''}</div><div class="cap">${N(r.fac.g)} × ${N(r.fac.p1)} = ${N(r.a * r.b)}</div>`);
+    }
+    return s;
+  }
+});
+
+/* =====================  8. Rūpa-vibhāga  ===================== */
+def({
+  slide: 6, cat: 'Multiplication', title: 'Rūpa-vibhāga: sum or difference', skt: 'rūpa-vibhāga', kap: '3', pdf: '§5.2 · p.6', docx: '6.2 Multiplication — rūpa-vibhāga',
+  about: 'The multiplier is treated as the sum or difference of two numbers, as when 96 is taken as 100 − 4. Multiply by each, then subtract (or add).',
+  inputs: [{ id: 'a', label: 'Multiplicand', def: '21586', w: 'sm' }, { id: 'b', label: 'Multiplier', def: '96', w: 'sm' }, { id: 'c', label: 'Round number to use', def: '100', w: 'sm' }],
+  presets: [{ label: 'Ex. 5: 21,586 × 96 (PDF)', vals: { a: '21586', b: '96', c: '100' } }, { label: '21 × 96 (DOCX)', vals: { a: '21', b: '96', c: '100' } }],
+  run(v) {
+    const a = parseN(v.a, 'Multiplicand', { min: 1n, max: 999999999n }), b = parseN(v.b, 'Multiplier', { min: 1n, max: 999999n }), c = parseN(v.c, 'Round number', { min: 1n, max: 9999999n });
+    if (c === b) throw new GT.UErr('Round number: choose a number different from the multiplier.');
+    const sub = c > b, d = sub ? c - b : b - c;
+    const steps = [
+      step('Rewrite the multiplier', `${N(b)} ${op('=')} ${N(c)} ${sub ? '−' : '+'} ${N(d)}`, sub ? 'difference' : 'sum'),
+      step('Multiply by the round number', `${N(a)}×${N(c)} ${op('=')} ${em(N(a * c))}`),
+      step('Multiply by the other part', `${N(a)}×${N(d)} ${op('=')} ${em(N(a * d))}`),
+      step(sub ? 'Subtract' : 'Add', `${N(a * c)} ${sub ? '−' : '+'} ${N(a * d)} ${op('=')} ${em(N(a * b))}`),
+    ];
+    return { a, b, c, d, sub, steps, input: `${N(a)} × ${N(b)}`, result: `${N(a)} ${op('×')} ${N(b)} ${op('=')} ${em(N(a * b))}` };
+  },
+  vis(r, k) {
+    const full = Number(r.a * r.c), keep = Number(r.a * r.b), cut = Number(r.a * r.d);
+    const seg = r.sub ? [{ w: keep, c: CH[2], t: N(r.a * r.b), title: 'kept' }, { w: cut, c: CH[1], t: '', title: 'cut' }] : [{ w: full, c: CH[3], t: N(r.a * r.c) }, { w: cut, c: CH[1], t: '' }];
+    return vt(r.sub ? `${N(r.a)} × ${N(r.c)} is too big by ${N(r.a)} × ${N(r.d)} — cut it off` : `${N(r.a)} × ${N(r.c)} plus ${N(r.a)} × ${N(r.d)}`) +
+      grayIf(k >= 3, bar(seg)) + grayIf(k >= 3, legend(r.sub ? [{ c: CH[2], t: `${N(r.a * r.b)} (answer)` }, { c: CH[1], t: `${N(r.a * r.d)} (subtracted)` }] : [{ c: CH[3], t: `${N(r.a * r.c)}` }, { c: CH[1], t: `${N(r.a * r.d)} (added)` }]));
+  }
+});
+
+/* =====================  9. Division  ===================== */
+function primeFactors(n) { const f = []; let x = n; for (let p = 2n; p * p <= x && p < 2000000n; p++) { while (x % p === 0n) { f.push(p); x /= p; } } if (x > 1n) f.push(x); return f; }
+def({
+  slide: 7, cat: 'Division & powers', title: 'Division: cancel common factors', skt: 'bhāgahāra', kap: '4', pdf: '§5.2 · p.6', docx: '6.2 Division',
+  about: 'The rule is brief: remove the common factors of divisor (hara) and dividend (bhājya), then divide in the pratiloma (inverse) order. Neither Śrīpati nor Siṃhatilaka gives further detail.',
+  inputs: [{ id: 'a', label: 'Dividend (bhājya)', def: '1000000001', w: 'md' }, { id: 'b', label: 'Divisor (hara)', def: '77', w: 'sm' }],
+  presets: [{ label: 'Ex. 8 run backwards', vals: { a: '1000000001', b: '77' } }],
+  run(v) {
+    const a = parseN(v.a, 'Dividend', { min: 1n, max: 10n ** 15n }), b = parseN(v.b, 'Divisor', { min: 1n, max: 10n ** 12n });
+    let x = a, y = b; const steps = [], rows = [{ x, y }];
+    for (const p of primeFactors(b)) {
+      if (x % p === 0n && y % p === 0n) { x /= p; y /= p; rows.push({ x, y, p }); steps.push(step(`Cancel the common factor ${N(p)}`, `${N(rows[rows.length - 2].x)} ÷ ${N(p)} ${op('=')} ${em(N(x))}&emsp;|&emsp;divisor ${N(rows[rows.length - 2].y)} ÷ ${N(p)} ${op('=')} ${N(y)}`)); }
+    }
+    const flags = ['<b>Not detailed in the PDF:</b> the “pratiloma (inverse) order” of the final division is stated but not explained. The steps above follow the DOCX illustration (cancel the divisor’s factors one by one).'];
+    let res;
+    if (y === 1n) { res = `${N(a)} ${op('÷')} ${N(b)} ${op('=')} ${em(N(x))}`; }
+    else { const q = x / y, r = x % y; steps.push(step('Divide what remains', `${N(x)} ${op('÷')} ${N(y)} ${op('=')} ${em(N(q))}${r ? ` remainder ${N(r)}` : ''}`)); res = `${N(a)} ${op('÷')} ${N(b)} ${op('=')} ${em(N(q))}${r ? ` remainder ${N(r)}` : ''}`; if (r) flags.push('The division is not exact; the PDF’s example is exact.'); }
+    return { rows, a, b, steps, flags, input: `${N(a)} ÷ ${N(b)}`, result: res };
+  },
+  vis(r, k) {
+    let s = vt('Dividend over divisor — cancel a common factor, repeat');
+    r.rows.forEach((row, i) => {
+      s += grayIf(i === 0 || k >= i, `${i ? `<div class="darr">cancel ${N(row.p)} ↓</div>` : ''}<div class="dfrac">${fr(row.x, row.y)}</div>`);
+    });
+    return s;
+  }
+});
+
+/* =====================  10. Square — digit method  ===================== */
+function sqDigits(n) {              // returns {val, lines}; n is BigInt
+  const s = n.toString();
+  if (s.length === 1) return { val: n * n, lines: [`${n}² = ${n * n}`] };
+  const d = n % 10n, rest = n / 10n; const inner = sqDigits(rest);
+  const t1 = d * d, t2 = rest * 2n * d * 10n, t3 = inner.val * 100n;
+  return { val: t1 + t2 + t3, t1, t2, t3, d, rest, inner, lines: [] };
+}
+def({
+  slide: 7, cat: 'Division & powers', title: 'Squaring, method 1: digit by digit', skt: 'varga · prathama vidhi', kap: '5', pdf: '§5.2 · p.6', docx: '6.2 Squaring — digit method',
+  about: 'The first method squares the last digit, multiplies the remaining digits by twice that digit, and repeats the procedure on what is left.',
+  inputs: [{ id: 'n', label: 'Number to square', def: '163', w: 'sm' }],
+  presets: [{ label: 'Ex. 25: 163²', vals: { n: '163' } }],
+  run(v) {
+    const n = parseN(v.n, 'Number', { min: 1n, max: 999999999n });
+    const S = sqDigits(n);
+    if (S.val !== n * n) throw new Error('square mismatch');
+    const steps = [];
+    if (S.d === undefined) steps.push(step('Single digit: square it', `${n}² ${op('=')} ${em(N(n * n))}`));
+    else {
+      const innerTxt = S.rest.toString().length === 1 ? `${S.rest}² = ${S.rest * S.rest}` : (() => { const I = S.inner; return `${N(S.rest)}² by the same method: ${I.d}² = ${I.t1}; ${I.rest}×(2×${I.d}) = ${I.rest * 2n * I.d} → ${N(I.t2)}; ${I.rest}² → ${N(I.t3)}`; })();
+      steps.push(
+        step('Square the last digit', `${S.d}² ${op('=')} ${em(N(S.t1))}`),
+        step('Remaining digits × twice that digit', `${N(S.rest)} × (2×${S.d}) ${op('=')} ${N(S.rest * 2n * S.d)}, shifted one place ${op('→')} ${em(N(S.t2))}`, 'cross term'),
+        step('Repeat on what is left', `${N(S.rest)}² ${op('=')} ${N(S.inner.val)}<br>${dim(innerTxt)}`, 'same procedure'),
+        step('Shift two places', `${N(S.inner.val)} ${op('→')} ${em(N(S.t3))}`),
+        step('Add', `${N(S.t1)} + ${N(S.t2)} + ${N(S.t3)} ${op('=')} ${em(N(n * n))}`));
+    }
+    const flags = n === 163n ? ['<b>As the book writes it (PDF §5.2):</b> 163² = 10,000 + 12,600 + 3,600 + 360 + 9 = 26,569. In the DOCX: 10,000 + 12,600 + 3,600 + 360 + 9 is 100² + 2·100·63 + 63². Kapadia notes the scribe mis-wrote several steps of this example and left out others.'] : [];
+    return { n, S, steps, flags, input: `${N(n)}²`, result: `${N(n)}² ${op('=')} ${em(N(n * n))}` };
+  },
+  vis(r, k) {
+    const ds = digitsOf(r.n), L = ds.length;
+    if (L > 5) return vt('Terms') + bar([{ w: Number(r.S.t1), c: CH[0] }, { w: Number(r.S.t2), c: CH[1] }, { w: Number(r.S.t3), c: CH[2] }]);
+    const pv = ds.map((d, i) => BigInt(d) * 10n ** BigInt(L - 1 - i));
+    const stage = (i, j) => { const li = L - 1; if (i === li && j === li) return 1; if (i === li || j === li) return 2; return 3; };
+    let t = `<table class="grid"><tr><th></th>${pv.map(p => `<th>${N(p)}</th>`).join('')}</tr>`;
+    for (let i = 0; i < L; i++) { t += `<tr><th>${N(pv[i])}</th>`; for (let j = 0; j < L; j++) { const sg = stage(i, j), on = (k >= sg) || k >= 5; t += `<td class="g${sg} ${on ? 'on' : ''}">${on ? N(pv[i] * pv[j]) : ''}</td>`; } t += '</tr>'; }
+    t += '</table>';
+    return vt('Every digit-pair product — grouped as the method takes them') + t + legend([{ c: CH[0], t: 'last digit squared' }, { c: CH[1], t: 'last digit × the rest (twice)' }, { c: CH[2], t: 'the rest, squared' }]) + grayIf(k >= 5, `<div class="cap">Sum of all cells = ${N(r.n * r.n)}</div>`);
+  }
+});
+
+/* =====================  11. Square — (x−a)(x+a)+a²  ===================== */
+def({
+  slide: 7, cat: 'Division & powers', title: 'Squaring, method 2: (x − a)(x + a) + a²', skt: 'varga · dvitīya vidhi', kap: '5', pdf: '§5.2 · p.6', docx: '6.2 Squaring — (x−a)(x+a)+a²',
+  about: 'The second method is (x − a)(x + a) + a², where a is a convenient assumed number.',
+  inputs: [{ id: 'n', label: 'x (number to square)', def: '163', w: 'sm' }, { id: 'a', label: 'a (assumed number)', def: '3', w: 'sm' }],
+  presets: [{ label: '163² with a = 3 (DOCX)', vals: { n: '163', a: '3' } }],
+  run(v) {
+    const x = parseN(v.n, 'x', { min: 1n, max: 999999999n }); const a = parseN(v.a, 'a', { max: x });
+    const lo = x - a, hi = x + a, prod = lo * hi, tot = prod + a * a;
+    const steps = [
+      step('Subtract a from x', `${N(x)} ${op('−')} ${N(a)} ${op('=')} ${em(N(lo))}`),
+      step('Add a to x', `${N(x)} ${op('+')} ${N(a)} ${op('=')} ${em(N(hi))}`),
+      step('Multiply the two', `${N(lo)} × ${N(hi)} ${op('=')} ${em(N(prod))}`),
+      step('Add a²', `${N(prod)} + ${N(a)}² ${op('=')} ${N(prod)} + ${N(a * a)} ${op('=')} ${em(N(tot))}`),
+    ];
+    return { x, a, lo, hi, prod, tot, steps, input: `x = ${N(x)}, a = ${N(a)}`, result: `${N(x)}² ${op('=')} ${em(N(tot))}` };
+  },
+  vis(r, k) {
+    return vt('x² = (x − a)(x + a) + a²') + grayIf(k >= 3, bar([{ w: Number(r.prod), c: CH[3], t: N(r.prod) }, { w: Number(r.a * r.a), c: CH[0], t: '' }])) +
+      grayIf(k >= 4, legend([{ c: CH[3], t: `(x−a)(x+a) = ${N(r.prod)}` }, { c: CH[0], t: `a² = ${N(r.a * r.a)}` }]));
+  }
+});
+
+/* =====================  12. Square — plain  ===================== */
+def({
+  slide: 7, cat: 'Division & powers', title: 'Squaring, method 3: plain multiplication', skt: 'varga · tṛtīya vidhi', kap: '5', pdf: '§5.2 · p.6', docx: '6.2 Squaring — plain multiplication',
+  about: 'The third method is plain multiplication of the number by itself.',
+  inputs: [{ id: 'n', label: 'Number to square', def: '163', w: 'sm' }],
+  presets: [{ label: '163² (DOCX)', vals: { n: '163' } }],
+  run(v) {
+    const n = parseN(v.n, 'Number', { min: 1n, max: 999999999n });
+    const ds = digitsOf(n), L = ds.length; const parts = [];
+    ds.forEach((d, i) => { if (d) parts.push({ m: BigInt(d) * 10n ** BigInt(L - 1 - i), v: n * BigInt(d) * 10n ** BigInt(L - 1 - i) }); });
+    const steps = parts.map(p => step(`Multiply by ${N(p.m)}`, `${N(n)} × ${N(p.m)} ${op('=')} ${em(N(p.v))}`));
+    steps.push(step('Add the partial products', `${parts.map(p => N(p.v)).join(' + ')} ${op('=')} ${em(N(n * n))}`));
+    return { n, parts, steps, input: `${N(n)} × ${N(n)}`, result: `${N(n)}² ${op('=')} ${em(N(n * n))}` };
+  },
+  vis(r, k) {
+    const segs = r.parts.map((p, i) => ({ w: Number(p.v), c: CH[i % CH.length], t: N(p.v) }));
+    return vt('Partial products, one per digit of the multiplier') + grayIf(k >= r.parts.length + 1, bar(segs)) + grayIf(k >= r.parts.length + 1, legend(r.parts.map((p, i) => ({ c: CH[i % CH.length], t: `×${N(p.m)} → ${N(p.v)}` }))));
+  }
+});
+
+/* =====================  13. Cube — expansion  ===================== */
+def({
+  slide: 8, cat: 'Cubing & roots', title: 'Cubing, method 1: expand (a + b)³', skt: 'ghana · prathama vidhi', kap: '7', pdf: '§5.2 · p.6', docx: '6.2 Cubing — expansion',
+  about: 'The first cubing method is the place-by-place expansion of (a + b)³: split the number into two parts and add a³ + 3a²b + 3ab² + b³.',
+  inputs: [{ id: 'n', label: 'Number to cube', def: '317', w: 'sm' }, { id: 'a', label: 'a (first part, e.g. 300)', def: '300', w: 'sm' }],
+  presets: [{ label: 'Ex. 51: 317³, 300 + 17', vals: { n: '317', a: '300' } }],
+  run(v) {
+    const n = parseN(v.n, 'Number', { min: 1n, max: 99999999n }); const a = parseN(v.a, 'a', { min: 1n, max: n - 1n >= 1n ? n - 1n : 1n });
+    if (a >= n) throw new GT.UErr(`a: choose a part smaller than ${N(n)} (for 317 use 300).`);
+    const b = n - a, t1 = a ** 3n, t2 = 3n * a * a * b, t3 = 3n * a * b * b, t4 = b ** 3n, tot = t1 + t2 + t3 + t4;
+    const steps = [
+      step('Split the number', `${N(n)} ${op('=')} ${N(a)} + ${N(b)}`, 'a + b'),
+      step('a³', `${N(a)}³ ${op('=')} ${em(N(t1))}`),
+      step('3a²b', `3 × ${N(a * a)} × ${N(b)} ${op('=')} ${em(N(t2))}`),
+      step('3ab²', `3 × ${N(a)} × ${N(b * b)} ${op('=')} ${em(N(t3))}`),
+      step('b³', `${N(b)}³ ${op('=')} ${em(N(t4))}`),
+      step('Add the four terms', `${N(t1)} + ${N(t2)} + ${N(t3)} + ${N(t4)} ${op('=')} ${em(N(tot))}`),
+    ];
+    if (tot !== n ** 3n) throw new Error('cube mismatch');
+    return { n, a, b, t: [t1, t2, t3, t4], steps, input: `${N(n)}³ with ${N(a)} + ${N(b)}`, result: `${N(n)}³ ${op('=')} ${em(N(tot))}` };
+  },
+  vis(r, k) {
+    const nm = ['a³', '3a²b', '3ab²', 'b³'];
+    const segs = r.t.map((x, i) => ({ w: Number(x), c: CH[i], t: '' }));
+    return vt('(a + b)³ = a³ + 3a²b + 3ab² + b³') + bar(segs.map((s, i) => (k >= i + 2 ? s : { ...s, c: 'rgba(255,255,255,.06)' }))) +
+      legend(r.t.map((x, i) => ({ c: CH[i], t: `${nm[i]} = ${k >= i + 2 ? N(x) : '?'}` })));
+  }
+});
+
+/* =====================  14. Cube — series  ===================== */
+def({
+  slide: 8, cat: 'Cubing & roots', title: 'Cubing, method 2: the series 1, 2, 3, …', skt: 'ghana · dvitīya vidhi', kap: '7', pdf: '§5.2 · p.6', docx: '6.2 Cubing — series',
+  about: 'A method that uses the series 1, 2, 3, … (named in the PDF; its steps are not explained there). Formula supplied by the presenters: n³ = 2(n + 1)(1 + 2 + 3 + … + (n − 1)) + n.',
+  inputs: [{ id: 'n', label: 'Number to cube', def: '317', w: 'sm' }],
+  presets: [{ label: '317³ (answer in PDF)', vals: { n: '317' } }],
+  run(v) {
+    const n = parseN(v.n, 'Number', { min: 1n, max: 99999999n });
+    const S = (n - 1n) * n / 2n, f = 2n * (n + 1n), P = f * S, tot = P + n;
+    if (tot !== n ** 3n) throw new Error('series mismatch');
+    const steps = [
+      step('Add the series 1 + 2 + … + (n − 1)', `1 + 2 + … + ${N(n - 1n)} ${op('=')} ${em(N(S))}`, 'sum of the series'),
+      step('Form 2(n + 1)', `2 × (${N(n)} + 1) ${op('=')} ${em(N(f))}`),
+      step('Multiply', `${N(f)} × ${N(S)} ${op('=')} ${em(N(P))}`),
+      step('Add n', `${N(P)} + ${N(n)} ${op('=')} ${em(N(tot))}`),
+    ];
+    const flags = ['<b>Source note:</b> the PDF only names this method (“a method that uses the series 1, 2, 3, …”). The formula n³ = 2(n+1)(1+2+…+(n−1)) + n was supplied by the presenters; the answer for 317 matches the PDF’s 31,855,013.'];
+    return { n, S, f, P, steps, flags, input: `${N(n)}³`, result: `${N(n)}³ ${op('=')} ${em(N(tot))}` };
+  },
+  vis(r, k) {
+    return vt('n³ = 2(n+1)·(1 + 2 + … + (n−1)) + n') + grayIf(k >= 4, bar([{ w: Number(r.P), c: CH[3], t: N(r.P) }, { w: Number(r.n), c: CH[0], t: '' }])) +
+      grayIf(k >= 4, legend([{ c: CH[3], t: `2(n+1)·S = ${N(r.P)}` }, { c: CH[0], t: `n = ${N(r.n)}` }]));
+  }
+});
+
+/* =====================  15. Cube — plain  ===================== */
+def({
+  slide: 8, cat: 'Cubing & roots', title: 'Cubing, method 3: repeated multiplication', skt: 'ghana · tṛtīya vidhi', kap: '7', pdf: '§5.2 · p.6', docx: '6.2 Cubing — plain multiplication',
+  about: 'The third cubing method is plain repeated multiplication: square the number, then multiply by the number again.',
+  inputs: [{ id: 'n', label: 'Number to cube', def: '317', w: 'sm' }],
+  presets: [{ label: '317³ (DOCX)', vals: { n: '317' } }],
+  run(v) {
+    const n = parseN(v.n, 'Number', { min: 1n, max: 99999999n }); const s = n * n;
+    const steps = [step('Square the number', `${N(n)} × ${N(n)} ${op('=')} ${em(N(s))}`), step('Multiply by the number again', `${N(s)} × ${N(n)} ${op('=')} ${em(N(s * n))}`)];
+    return { n, s, steps, input: `${N(n)}³`, result: `${N(n)}³ ${op('=')} ${em(N(s * n))}` };
+  },
+  vis(r, k) { return vt('n × n × n, in two multiplications') + chain([{ t: `<small>n</small><b>${N(r.n)}</b>`, cls: 'on' }, { t: `<small>n²</small><b>${k >= 1 ? N(r.s) : '?'}</b>`, arrow: `× ${N(r.n)}`, cls: k >= 1 ? 'on' : '' }, { t: `<small>n³</small><b>${k >= 2 ? N(r.s * r.n) : '?'}</b>`, arrow: `× ${N(r.n)}`, cls: k >= 2 ? 'on' : '' }]); }
+});
+
+/* =====================  16. Cube — 3ab·x + a³ + b³  ===================== */
+def({
+  slide: 8, cat: 'Cubing & roots', title: 'Cubing, method 4: 3ab·x + a³ + b³', skt: 'ghana · caturtha vidhi', kap: '7', pdf: '§5.2 · p.6', docx: '6.2 Cubing — formula',
+  about: 'The fourth cubing method is the formula 3ab·x + a³ + b³ for a number x split into two parts a and b.',
+  inputs: [{ id: 'n', label: 'x (number to cube)', def: '317', w: 'sm' }, { id: 'a', label: 'a (first part)', def: '300', w: 'sm' }],
+  presets: [{ label: '317³, a = 300, b = 17 (DOCX)', vals: { n: '317', a: '300' } }],
+  run(v) {
+    const x = parseN(v.n, 'x', { min: 2n, max: 99999999n }); const a = parseN(v.a, 'a', { min: 1n, max: x });
+    if (a >= x) throw new GT.UErr(`a: choose a part smaller than ${N(x)}.`);
+    const b = x - a, ab3 = 3n * a * b, m = ab3 * x, tot = m + a ** 3n + b ** 3n;
+    if (tot !== x ** 3n) throw new Error('formula mismatch');
+    const steps = [
+      step('Split x', `${N(x)} ${op('=')} ${N(a)} + ${N(b)}`, 'a + b'),
+      step('Form 3ab', `3 × ${N(a)} × ${N(b)} ${op('=')} ${em(N(ab3))}`),
+      step('Multiply by x', `${N(ab3)} × ${N(x)} ${op('=')} ${em(N(m))}`),
+      step('Add a³ and b³', `${N(m)} + ${N(a ** 3n)} + ${N(b ** 3n)} ${op('=')} ${em(N(tot))}`),
+    ];
+    return { x, a, b, m, steps, input: `${N(x)}³, a = ${N(a)}, b = ${N(b)}`, result: `${N(x)}³ ${op('=')} ${em(N(tot))}` };
+  },
+  vis(r, k) {
+    return vt('x³ = 3ab·x + a³ + b³') + grayIf(k >= 4, bar([{ w: Number(r.m), c: CH[3], t: '' }, { w: Number(r.a ** 3n), c: CH[2], t: '' }, { w: Number(r.b ** 3n), c: CH[0], t: '' }])) +
+      grayIf(k >= 4, legend([{ c: CH[3], t: `3ab·x = ${N(r.m)}` }, { c: CH[2], t: `a³ = ${N(r.a ** 3n)}` }, { c: CH[0], t: `b³ = ${N(r.b ** 3n)}` }]));
+  }
+});
+
+/* =====================  17. Square root  ===================== */
+function sqrtData(n) {
+  const s = n.toString(), pad = s.length % 2 ? '0' + s : s; const groups = []; for (let i = 0; i < pad.length; i += 2) groups.push(BigInt(pad.slice(i, i + 2)));
+  let rem = 0n, root = 0n; const rows = [];
+  groups.forEach((g, idx) => {
+    const cur = rem * 100n + g; let d = 0n;
+    const base = 20n * root; for (let t = 9n; t >= 0n; t--) { if ((base + t) * t <= cur) { d = t; break; } }
+    const div = base + d, cost = div * d; rem = cur - cost; root = root * 10n + d;
+    rows.push({ g, cur, div, d, cost, rem, root, first: idx === 0 });
+  });
+  return { groups, rows, root, rem };
+}
+function rootTable(rows, k, kind, head) {
+  return `<table class="grid rt"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map((r, i) => (i < k - 1 ? r.html : `<tr class="ghost">${'<td></td>'.repeat(head.length)}</tr>`)).join('')}</table>`;
+}
+def({
+  slide: 8, cat: 'Cubing & roots', title: 'Square root: digit by digit', skt: 'varga-mūla', kap: '6', pdf: '§5.2 · p.6', docx: '6.2 Square root',
+  about: 'The square-root method is that of Śrīdhara, Mahāvīra and Āryabhaṭa II and differs slightly from Bhāskara II’s. The steps below are those set out in the Worked Methods document.',
+  inputs: [{ id: 'n', label: 'Number (a perfect square)', def: '11819844', w: 'md' }],
+  presets: [{ label: 'Ex.: √11,819,844', vals: { n: '11819844' } }],
+  run(v) {
+    const n = parseN(v.n, 'Number', { min: 1n, max: 10n ** 18n }); const D = sqrtData(n);
+    const steps = [step('Pair the digits from the right', D.groups.map(g => String(g).padStart(2, '0')).join(' | ').replace(/^0/, ''), 'groups of two')];
+    D.rows.forEach((r, i) => {
+      steps.push(r.first ? step('First group', `${r.d}² ${op('=')} ${r.d * r.d} ≤ ${r.g}, so the first digit is ${em(r.d)}; remainder ${em(r.rem)}`)
+        : step(`Bring down ${String(r.g).padStart(2, '0')}`, `${D.rows[i - 1].rem}${String(r.g).padStart(2, '0')} = ${N(r.cur)}. ${N(r.div)} × ${r.d} = ${N(r.cost)} fits, so the next digit is ${em(r.d)}; remainder ${em(N(r.rem))}`, `trial divisor ${N(20n * D.rows[i - 1].root)}+d`));
+    });
+    steps.push(step('Read the root', `${em(N(D.root))}`));
+    const exact = D.rem === 0n;
+    const flags = exact ? [] : [`${N(n)} is not a perfect square: the method gives root ${N(D.root)} with remainder ${N(D.rem)}. <b>The PDF gives no method for approximating roots</b> — all its examples are exact.`];
+    D.rows.forEach((r, i) => { r.html = `<tr><td>${String(r.g).padStart(2, '0')}</td><td>${N(r.cur)}</td><td>${r.first ? `${r.d}×${r.d}` : `${N(r.div)}×${r.d}`}</td><td>${N(r.cost)}</td><td>${N(r.rem)}</td><td><b>${r.root}</b></td></tr>`; });
+    return { n, D, steps, flags, input: `√${N(n)}`, result: `√${N(n)} ${op('=')} ${em(N(D.root))}${exact ? '' : ` (remainder ${N(D.rem)})`}` };
+  },
+  vis(r, k) {
+    return vt('Long-hand layout — one row per pair of digits') + `<div class="rootbig">${r.D.rows.slice(0, Math.max(0, k - 1)).map(x => `<b>${x.d}</b>`).join('') || '<b class="dim">?</b>'}</div>` +
+      rootTable(r.D.rows, k, 'sq', ['pair', 'bring down', 'divisor × digit', 'subtract', 'remainder', 'root so far']);
+  }
+});
+
+/* =====================  18. Cube root  ===================== */
+function cbrtData(n) {
+  const s = n.toString(); const groups = []; let i = s.length; while (i > 0) { groups.unshift(s.slice(Math.max(0, i - 3), i)); i -= 3; }
+  let rem = 0n, root = 0n; const rows = [];
+  groups.forEach((gs, idx) => {
+    const g = BigInt(gs), cur = rem * 1000n + g; let d = 0n; const r10 = root * 10n; const c1 = 3n * r10 * r10, c2 = 3n * r10;
+    for (let t = 9n; t >= 0n; t--) { if (c1 * t + c2 * t * t + t ** 3n <= cur) { d = t; break; } }
+    const parts = [c1 * d, c2 * d * d, d ** 3n], cost = parts[0] + parts[1] + parts[2]; rem = cur - cost; root = r10 + d;
+    rows.push({ gs, g, cur, d, c1, parts, cost, rem, root, first: idx === 0, r10 });
+  });
+  return { groups, rows, root, rem };
+}
+def({
+  slide: 8, cat: 'Cubing & roots', title: 'Cube root: ghana and aghana places', skt: 'ghana-mūla', kap: '8', pdf: '§5.2 · p.6', docx: '6.2 Cube root',
+  about: 'For cube roots there is one method, which first marks the places as ghana and aghana (cube position and non-cube position). The steps below are those set out in the Worked Methods document.',
+  inputs: [{ id: 'n', label: 'Number (a perfect cube)', def: '31855013', w: 'md' }],
+  presets: [{ label: 'Ex.: ∛31,855,013', vals: { n: '31855013' } }],
+  run(v) {
+    const n = parseN(v.n, 'Number', { min: 1n, max: 10n ** 18n }); const D = cbrtData(n);
+    const steps = [step('Mark the places: group the digits in threes from the right', D.groups.join(' | '), 'ghana positions (DOCX)')];
+    D.rows.forEach((r, i) => {
+      steps.push(r.first ? step('First group', `${r.d}³ ${op('=')} ${r.d ** 3n} ≤ ${N(r.g)}, so the first digit is ${em(r.d)}; remainder ${em(N(r.rem))}`)
+        : step(`Bring down ${r.gs}`, `${D.rows[i - 1].rem}${r.gs} = ${N(r.cur)}. Trial divisor 3×${N(r.r10)}² = ${N(r.c1)}. Digit ${r.d} costs ${N(r.parts[0])} + ${N(r.parts[1])} + ${N(r.parts[2])} = ${N(r.cost)}, so the next digit is ${em(r.d)}; remainder ${em(N(r.rem))}`));
+    });
+    steps.push(step('Read the root', `${em(N(D.root))}`));
+    const exact = D.rem === 0n;
+    const flags = exact ? [] : [`${N(n)} is not a perfect cube: the method gives root ${N(D.root)} with remainder ${N(D.rem)}. <b>The PDF gives no method for approximating roots.</b>`];
+    D.rows.forEach(r => { r.html = `<tr><td>${r.gs}</td><td>${N(r.cur)}</td><td>${r.first ? `${r.d}³` : N(r.c1)}</td><td>${N(r.cost)}</td><td>${N(r.rem)}</td><td><b>${r.root}</b></td></tr>`; });
+    return { n, D, steps, flags, input: `∛${N(n)}`, result: `∛${N(n)} ${op('=')} ${em(N(D.root))}${exact ? '' : ` (remainder ${N(D.rem)})`}` };
+  },
+  vis(r, k) {
+    return vt('Long-hand layout — one row per group of three digits') + `<div class="rootbig">${r.D.rows.slice(0, Math.max(0, k - 1)).map(x => `<b>${x.d}</b>`).join('') || '<b class="dim">?</b>'}</div>` +
+      rootTable(r.D.rows, k, 'cb', ['group', 'bring down', 'trial divisor', 'cost', 'remainder', 'root so far']);
+  }
+});
+
+/* ============================================================
+   METHODS 19–43  (fractions, zero, jātis, story problems, proportion, interest)
+   ============================================================ */
+const qtxt = q => { const w = q.n / q.d, r = q.n % q.d; return r === 0n ? N(w) : (w === 0n ? `${r}/${q.d}` : `${N(w)} ${r}/${q.d}`); };
+const Qn = n => Q(BigInt(n));
+const parseFracList = (str, label, min = 1, max = 8) => parseList(str, label, (s, l) => parseQ(s, l), { min, max });
+const plusList = qs => qs.map(q => qh(q)).join(` ${op('+')} `);
+const mixedUnits = (q, units) => {            // fractional quantity of the biggest unit → mixed money units (PDF's units table)
+  let rest = q; const out = [];
+  units.forEach(([name, mult], i) => {
+    if (i === units.length - 1) out.push({ name, v: rest });
+    else { const whole = rest.n / rest.d; out.push({ name, v: Q(whole) }); rest = qmul(qsub(rest, Q(whole)), Q(mult)); }
+  });
+  return out;
+};
+
+/* =====================  19. Fractions: add / subtract  ===================== */
+def({
+  slide: 9, cat: 'Fractions', title: 'Add and subtract fractions', skt: 'bhinna-saṅkalita · bhinna-vyavakalita', kap: '9–10', pdf: '§5.3 · p.7', docx: '6.3 Add and subtract',
+  about: 'The same eight operations are repeated for fractions. For addition and subtraction the first step is reduction to a common denominator.',
+  inputs: [{ id: 'w', label: 'Whole (for subtracting from)', def: '1', w: 'sm' }, { id: 'list', label: 'Fractions (comma-separated)', def: '1/6, 1/2, 1/3', w: 'lg' },
+    { id: 'mode', label: 'Operation', type: 'select', options: [['sub', 'Add them, then subtract from the whole'], ['add', 'Add them only']], def: 'sub' }],
+  presets: [{ label: 'Ex. 63: 1 dramma − (⅙ + ½ + ⅓)', vals: { w: '1', list: '1/6, 1/2, 1/3', mode: 'sub' } }],
+  run(v) {
+    const w = parseQ(v.w, 'Whole'), fs = parseFracList(v.list, 'Fractions', 2, 6), sub = v.mode !== 'add';
+    const L = fs.reduce((a, f) => lcm(a, f.d), 1n);
+    const conv = fs.map(f => Q(f.n * (L / f.d), L));
+    const num = fs.reduce((s, f) => s + f.n * (L / f.d), 0n), sum = qsum(fs);
+    const steps = [
+      step('Reduce to a common denominator', `lcm(${fs.map(f => f.d).join(', ')}) ${op('=')} ${em(L)}`),
+      step('Rewrite each fraction', fs.map((f, i) => `${fr(f.n, f.d)} ${op('=')} ${fr(f.n * (L / f.d), L)}`).join('&emsp;')),
+      step('Add the numerators', `${fs.map(f => N(f.n * (L / f.d))).join(' + ')} ${op('=')} ${N(num)} ${op('→')} ${fr(num, L)} ${op('=')} ${em(mh(sum))}`),
+    ];
+    let result = `${plusList(fs)} ${op('=')} ${em(mh(sum))}`;
+    if (sub) {
+      if (qcmp(sum, w) > 0) throw new GT.UErr('Whole: the fractions add up to more than the whole — choose a larger whole.');
+      const rem = qsub(w, sum);
+      steps.push(step('Subtract from the whole', `${mh(w)} ${op('−')} ${mh(sum)} ${op('=')} ${em(mh(rem))}`));
+      result = `${mh(w)} ${op('−')} (${plusList(fs)}) ${op('=')} ${em(mh(rem))}`;
+    }
+    return { fs, L, w, sum, sub, steps, input: sub ? `${mh(w)} − (${plusList(fs)})` : plusList(fs), result };
+  },
+  vis(r, k) {
+    const total = Math.max(1, qnum(r.sum)); const cells = Number(r.L * (qcmp(r.sum, Qn(1)) > 0 ? BigInt(Math.ceil(total)) : 1n));
+    const arr = []; r.fs.forEach((f, i) => { const c = Number(f.n * (r.L / f.d)); for (let j = 0; j < c; j++) arr.push(i); });
+    while (arr.length < cells) arr.push(-1);
+    const show = k >= 2;
+    if (cells > 96) return vt('The fractions laid end to end against one whole') + bar([...r.fs.map((f, i) => ({ w: qnum(f), c: CH[i % 8], t: qtxt(f) })), ...(qnum(r.sum) < 1 ? [{ w: 1 - qnum(r.sum), c: 'rgba(255,255,255,.1)' }] : [])]) + legend(r.fs.map((f, i) => ({ c: CH[i % 8], t: qtxt(f) })));
+    return vt(`One whole cut into ${N(r.L)} equal parts — each fraction covers its share`) +
+      `<div class="cells ${cells > 48 ? 'thin' : ''}">${arr.map(i => `<i style="background:${i >= 0 && show ? CH[i % CH.length] : 'rgba(255,255,255,.07)'}"></i>`).join('')}</div>` +
+      legend(r.fs.map((f, i) => ({ c: CH[i % CH.length], t: `${qtxt(f)} = ${f.n * (r.L / f.d)}/${r.L}` }))) +
+      grayIf(k >= 3, `<div class="cap">together: ${qtxt(r.sum)}${r.sub ? ` — left of the whole: ${qtxt(qsub(r.w, r.sum))}` : ''}</div>`);
+  }
+});
+
+/* =====================  20. Fractions: multiply  ===================== */
+def({
+  slide: 9, cat: 'Fractions', title: 'Multiply fractions', skt: 'bhinna-pratyutpanna', kap: '11', pdf: '§5.3 · p.7', docx: '6.3 Multiply',
+  about: 'The eight operations are repeated for fractions: mixed numbers become improper fractions, numerators multiply, denominators multiply, and the result is reduced.',
+  inputs: [{ id: 'a', label: 'First (e.g. 3 1/2)', def: '3 1/2', w: 'sm' }, { id: 'b', label: 'Second (e.g. 9 1/3)', def: '9 1/3', w: 'sm' }],
+  presets: [{ label: 'Ex. 67: 3½ × 9⅓', vals: { a: '3 1/2', b: '9 1/3' } }],
+  run(v) {
+    const a = parseQ(v.a, 'First'), b = parseQ(v.b, 'Second'), p = qmul(a, b);
+    const rawN = a.n * b.n, rawD = a.d * b.d;
+    const steps = [
+      step('Write each as an improper fraction', `${mh(a)} ${op('=')} ${fr(a.n, a.d)}&emsp;${mh(b)} ${op('=')} ${fr(b.n, b.d)}`),
+      step('Multiply numerators and denominators', `${fr(a.n, a.d)} × ${fr(b.n, b.d)} ${op('=')} ${fr(rawN, rawD)}`, `${N(a.n)}×${N(b.n)} and ${N(a.d)}×${N(b.d)}`),
+      step('Reduce', `${fr(rawN, rawD)} ${op('=')} ${em(qh(p))}${p.d > 1n && p.n > p.d ? ` ${op('=')} ${em(mh(p))}` : ''}`),
+    ];
+    return { a, b, p, steps, input: `${mh(a)} × ${mh(b)}`, result: `${mh(a)} ${op('×')} ${mh(b)} ${op('=')} ${em(mh(p))}` };
+  },
+  vis(r, k) {
+    const wa = r.a.n / r.a.d, fa = qsub(r.a, Q(wa)), wb = r.b.n / r.b.d, fb = qsub(r.b, Q(wb));
+    const pieces = [[Q(wa * wb), `${N(wa)} × ${N(wb)}`], [qmul(Q(wa), fb), `${N(wa)} × ${qtxt(fb)}`], [qmul(fa, Q(wb)), `${qtxt(fa)} × ${N(wb)}`], [qmul(fa, fb), `${qtxt(fa)} × ${qtxt(fb)}`]];
+    const W = qnum(r.b), H = qnum(r.a);
+    let svg = '';
+    if (H <= 30 && W <= 30 && H / W < 6 && W / H < 6) {
+      const s = Math.min(380 / W, 200 / H); const wx = [wb, fb], hx = [wa, fa];
+      const xs = [0, Number(wb) * s], ws = [Number(wb) * s, qnum(fb) * s], ys = [0, Number(wa) * s], hs = [Number(wa) * s, qnum(fa) * s];
+      svg = `<svg class="lat" viewBox="0 0 ${W * s + 20} ${H * s + 20}" role="img" aria-label="Area of the product split into four pieces">`;
+      let idx = 0; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const pv = pieces[idx]; if (pv[0].n > 0n) svg += `<rect x="${10 + xs[j]}" y="${10 + ys[i]}" width="${ws[j]}" height="${hs[i]}" fill="${CH[idx]}" fill-opacity="${k >= 2 ? .55 : .12}" stroke="#fff" stroke-opacity=".5"/>${k >= 2 && ws[j] > 26 && hs[i] > 16 ? `<text x="${10 + xs[j] + ws[j] / 2}" y="${10 + ys[i] + hs[i] / 2 + 5}" text-anchor="middle" class="lt" font-size="14" fill="#fff">${qtxt(pv[0])}</text>` : ''}`; idx++; }
+      svg += '</svg>';
+    }
+    return vt(`Area of a ${qtxt(r.a)} by ${qtxt(r.b)} rectangle — whole and fractional parts`) + svg +
+      grayIf(k >= 2, legend(pieces.map((p, i) => p[0].n > 0n ? { c: CH[i], t: `${p[1]} = ${qtxt(p[0])}` } : null).filter(Boolean))) + grayIf(k >= 3, `<div class="cap">pieces add to ${qtxt(r.p)}</div>`);
+  }
+});
+
+/* =====================  21. Fractions: divide  ===================== */
+def({
+  slide: 9, cat: 'Fractions', title: 'Divide fractions: kuliśāpavartana', skt: 'bhinna-bhāgahāra · kuliśāpavartana', kap: '12', pdf: '§5.3 · p.7', docx: '6.3 Divide',
+  about: 'For division, kuliśāpavartana (“thunderbolt-like” or cross-wise cancelling) is carried out first, before multiplying.',
+  inputs: [{ id: 'a', label: 'Dividend (e.g. 80 1/2)', def: '80 1/2', w: 'md' }, { id: 'b', label: 'Divisor (e.g. 5 - 1/3)', def: '5 - 1/3', w: 'md' }],
+  presets: [{ label: 'Ex. 70: 80½ ÷ (5 − ⅓)', vals: { a: '80 1/2', b: '5 - 1/3' } }],
+  run(v) {
+    const A = parseExpr(v.a, 'Dividend'), B = parseExpr(v.b, 'Divisor'); const a = A.value, b = B.value;
+    if (b.n === 0n) throw new GT.UErr('Divisor: division by zero is undefined — enter a divisor above 0.');
+    const inv = Q(b.d, b.n), g1 = gcd(a.n, inv.d), g2 = gcd(inv.n, a.d);
+    const n1 = a.n / g1, d2 = inv.d / g1, n2 = inv.n / g2, d1 = a.d / g2;
+    const res = qdiv(a, b);
+    const steps = [
+      step('Evaluate the divisor', B.terms.length > 1 ? `${exprH(B)} ${op('=')} ${fr(b.n, b.d)} ${op('=')} ${em(mh(b))}` : `${mh(b)} ${op('=')} ${fr(b.n, b.d)}`),
+      step('Write the dividend as an improper fraction', `${exprH(A)} ${op('=')} ${fr(a.n, a.d)}`),
+      step('Divide = multiply by the inverted divisor', `${fr(a.n, a.d)} ${op('×')} ${fr(inv.n, inv.d)}`),
+      step('Cancel crosswise (kuliśāpavartana)', (g1 > 1n || g2 > 1n) ? `${g1 > 1n ? `${N(g1)} divides ${N(a.n)} and ${N(inv.d)}: ${N(a.n)} ÷ ${N(g1)} = ${N(n1)}, ${N(inv.d)} ÷ ${N(g1)} = ${N(d2)}` : ''}${g2 > 1n ? `<br>${N(g2)} divides ${N(inv.n)} and ${N(a.d)}` : ''}<br>${fr(n1, d1)} × ${fr(n2, d2)}` : `nothing to cancel crosswise: ${fr(n1, d1)} × ${fr(n2, d2)}`),
+      step('Multiply', `${fr(n1 * n2, d1 * d2)} ${op('=')} ${em(mh(res))}`),
+    ];
+    return { a, b, inv, g1, g2, n1, d1, n2, d2, res, steps, input: `${exprH(A)} ÷ (${exprH(B)})`, result: `${exprH(A)} ${op('÷')} (${exprH(B)}) ${op('=')} ${em(mh(res))}` };
+  },
+  vis(r, k) {
+    const c = k >= 4;
+    return vt('Cross-wise cancelling: each numerator pairs with the opposite denominator') +
+      `<svg class="lat" viewBox="0 0 360 230" role="img" aria-label="Crosswise cancelling diagram">
+       <text x="70" y="70" class="ld" text-anchor="middle">${c && r.g1 > 1n ? `<tspan class="strike">${N(r.a.n)}</tspan>` : N(r.a.n)}</text><line x1="40" y1="100" x2="100" y2="100" class="vl"/><text x="70" y="150" class="ld" text-anchor="middle">${c && r.g2 > 1n ? `<tspan class="strike">${N(r.a.d)}</tspan>` : N(r.a.d)}</text>
+       <text x="180" y="112" class="ld" text-anchor="middle">×</text>
+       <text x="290" y="70" class="ld" text-anchor="middle">${c && r.g2 > 1n ? `<tspan class="strike">${N(r.inv.n)}</tspan>` : N(r.inv.n)}</text><line x1="260" y1="100" x2="320" y2="100" class="vl"/><text x="290" y="150" class="ld" text-anchor="middle">${c && r.g1 > 1n ? `<tspan class="strike">${N(r.inv.d)}</tspan>` : N(r.inv.d)}</text>
+       ${k >= 3 ? `<line x1="96" y1="76" x2="262" y2="140" class="xl ${r.g1 > 1n ? 'cur' : ''}" stroke="${CH[0]}"/><line x1="266" y1="76" x2="98" y2="140" class="xl ${r.g2 > 1n ? 'cur' : ''}" stroke="${CH[2]}"/>` : ''}
+       ${c ? `<text x="70" y="38" class="ls" fill="${CH[1]}" text-anchor="middle">${r.g1 > 1n ? N(r.n1) : ''}</text><text x="290" y="190" class="ls" fill="${CH[1]}" text-anchor="middle">${r.g1 > 1n ? N(r.d2) : ''}</text><text x="290" y="38" class="ls" fill="${CH[1]}" text-anchor="middle">${r.g2 > 1n ? N(r.n2) : ''}</text><text x="70" y="190" class="ls" fill="${CH[1]}" text-anchor="middle">${r.g2 > 1n ? N(r.d1) : ''}</text>` : ''}
+       </svg>` + grayIf(k >= 4, `<div class="cap">gcd(${N(r.a.n)}, ${N(r.inv.d)}) = ${N(r.g1)} &nbsp;·&nbsp; gcd(${N(r.inv.n)}, ${N(r.a.d)}) = ${N(r.g2)}</div>`);
+  }
+});
+
+/* =====================  22. Fractions: square, cube, roots  ===================== */
+def({
+  slide: 9, cat: 'Fractions', title: 'Square and cube of a fraction — and back', skt: 'bhinna-varga · ghana · mūla', kap: '13–16', pdf: '§5.3 · p.7', docx: '6.3 Square and cube',
+  about: 'The eight operations repeat for fractions: raise numerator and denominator to the power; the roots reverse this. Ex. 77 and Ex. 85 take the roots back.',
+  inputs: [{ id: 'e', label: 'Number (e.g. 5 - 1/4)', def: '5 - 1/4', w: 'md' }, { id: 'p', label: 'Power', type: 'select', options: [['2', 'Square'], ['3', 'Cube']], def: '2' },
+    { id: 'back', label: 'Then take the root back', type: 'select', options: [['y', 'Yes'], ['n', 'No']], def: 'y' }],
+  presets: [{ label: 'Ex. 73 & 77: (5 − ¼)²', vals: { e: '5 - 1/4', p: '2', back: 'y' } }, { label: 'Ex. 81 & 85: (9¼)³', vals: { e: '9 1/4', p: '3', back: 'y' } }],
+  run(v) {
+    const E = parseExpr(v.e, 'Number'), a = E.value, p = v.p === '3' ? 3 : 2;
+    if (a.n === 0n) throw new GT.UErr('Number: enter a number above 0.');
+    const pw = qpow(a, p); const nm = p === 2 ? 'Square' : 'Cube', rt = p === 2 ? '√' : '∛';
+    const steps = [
+      step('Write as one fraction', `${exprH(E)} ${op('=')} ${fr(a.n, a.d)}`),
+      step(`${nm} numerator and denominator`, `${frt(sup(N(a.n), p), sup(N(a.d), p))} ${op('=')} ${fr(pw.n, pw.d)} ${op('=')} ${em(mh(pw))}`),
+    ];
+    if (v.back !== 'n') {
+      const rn = p === 2 ? isqrt(pw.n) : icbrt(pw.n), rd = p === 2 ? isqrt(pw.d) : icbrt(pw.d);
+      steps.push(step('Take the root back', `${rt}${N(pw.n)} = ${N(rn)},&ensp;${rt}${N(pw.d)} = ${N(rd)}&ensp;${op('→')} ${fr(rn, rd)} ${op('=')} ${em(mh(Q(rn, rd)))}`, 'reverses the power'));
+    }
+    return { a, E, p, pw, back: v.back !== 'n', steps, input: `(${exprH(E)})${p === 2 ? '²' : '³'}`, result: `(${exprH(E)})${p === 2 ? '²' : '³'} ${op('=')} ${em(mh(pw))}${v.back !== 'n' ? ` &emsp; and back: ${em(mh(a))}` : ''}` };
+  },
+  vis(r, k) {
+    const items = [{ t: `<small>number</small><b>${mh(r.a)}</b>`, cls: 'on' }, { t: `<small>${r.p === 2 ? 'square' : 'cube'}</small><b>${k >= 2 ? mh(r.pw) : '?'}</b>`, arrow: `n${r.p === 2 ? '²' : '³'} / d${r.p === 2 ? '²' : '³'}`, cls: k >= 2 ? 'on' : '' }];
+    if (r.back) items.push({ t: `<small>root back</small><b>${k >= 3 ? mh(r.a) : '?'}</b>`, arrow: r.p === 2 ? '√n / √d' : '∛n / ∛d', cls: k >= 3 ? 'on' : '' });
+    return vt('Power on top and bottom; the root reverses it') + chain(items);
+  }
+});
+
+/* =====================  23. Zero  ===================== */
+def({
+  slide: 9, cat: 'Zero', title: 'Operations with zero (Śūnya-parikarma)', skt: 'śūnya-parikarma', kap: '16a', pdf: '§5.4 · p.7', docx: '6.4 Zero',
+  about: 'Kapadia summarises seven rules from verse 45 (a is any number). Siṃhatilaka reads “ca” as adding that the square and cube roots of zero are also zero. The two division rules are not correct today (PDF §8).',
+  inputs: [{ id: 'r', label: 'Puzzle result (63 in the PDF)', def: '63', w: 'sm' }, { id: 'a', label: 'a for the rule table (optional)', def: '', w: 'sm' }],
+  presets: [{ label: 'Puzzle result 63', vals: { r: '63', a: '' } }],
+  run(v) {
+    const r = parseQ(v.r, 'Puzzle result'); const aStr = String(v.a).trim(); const a = aStr ? parseQ(aStr, 'a') : null;
+    if (r.n === 0n) throw new GT.UErr('Puzzle result: enter a number above 0.');
+    const n = qdiv(r, Q(9, 2));
+    const steps = [
+      step('The puzzle', `n ${op('×')} 0 ${op('→')} + n/2 ${op('→')} × 3 ${op('→')} ÷ 0 ${op('=')} ${qh(r)}`, 'multiplied by zero, added to its half, × 3, ÷ 0'),
+      step('Book’s convention: ×0 and ÷0 cancel (avikārī)', `the quantity is left unchanged`, 'only under the book’s convention'),
+      step('Write the equation', `(n + n/2) × 3 ${op('=')} ${qh(r)}`),
+      step('Simplify', `${fr(9, 2)} n ${op('=')} ${qh(r)}`, '4.5 n = ' + qtxt(r)),
+      step('Solve', `n ${op('=')} ${qh(r)} ÷ ${fr(9, 2)} ${op('=')} ${em(mh(n))}`),
+    ];
+    const flags = ['<b>Not valid today:</b> a ÷ 0 = 0 and 0 ÷ 0 = 0. Division by zero is undefined (PDF §8). The puzzle depends on the false idea that multiplying and then dividing by zero returns the original number — it works only under the book’s convention.'];
+    return { r, a, n, steps, flags, input: `puzzle result ${qh(r)}`, result: `n ${op('=')} ${em(mh(n))} &nbsp;<small class="dim">(under the book’s convention)</small>` };
+  },
+  vis(r, k) {
+    const A = r.a ? mh(r.a) : '<i>a</i>';
+    const rows = [[`${A} + 0 = ${A}`, 'ok'], [`${A} − 0 = ${A}`, 'ok'], [`${A} × 0 = 0`, 'ok'], [`${A} ÷ 0 = 0`, 'bad'], [`0 ÷ 0 = 0`, 'bad'], [`0² = 0`, 'ok'], [`0³ = 0`, 'ok'], [`√0 = 0,&ensp;∛0 = 0 <small>(Siṃhatilaka, from “ca”)</small>`, 'ok']];
+    return vt('The seven rules of verse 45 — and what we say today') + `<table class="grid zt"><tr><th>rule in the book</th><th>today</th></tr>${rows.map(x => `<tr class="${x[1]}"><td>${x[0]}</td><td>${x[1] === 'ok' ? '✓ correct' : '✗ undefined'}</td></tr>`).join('')}</table>`;
+  }
+});
+
+/* =====================  24. The four jātis  ===================== */
+def({
+  slide: 10, cat: 'Fraction types', title: 'The four jātis: bhāga, prabhāga, anubandha, apavāha', skt: 'bhāga · prabhāga · bhāgānubandha · bhāgāpavāha', kap: '17–20', pdf: '§5.5 · p.7', docx: '6.5 Fraction types',
+  about: 'Śrīpati’s four: bhāga (simple fraction), prabhāga (fraction of a fraction), bhāgānubandha (a whole increased by fractions) and bhāgāpavāha (a whole decreased by fractions). PDF example (via DOCX): ⅔ of ¾ = ½. The other three are shown symbolically.',
+  inputs: [{ id: 'kind', label: 'Type', type: 'select', options: [['pra', 'Prabhāga — fraction of a fraction'], ['bha', 'Bhāga — fraction of a quantity'], ['anu', 'Bhāgānubandha — whole increased'], ['apa', 'Bhāgāpavāha — whole decreased']], def: 'pra' },
+    { id: 'q', label: 'Quantity / whole', def: '1', w: 'sm', show: v => v.kind !== 'pra' }, { id: 'f', label: 'Fraction(s)', def: '2/3', w: 'md', show: v => v.kind !== 'bha' || true },
+    { id: 'g', label: 'Fraction taken of', def: '3/4', w: 'sm', show: v => v.kind === 'pra' }],
+  presets: [{ label: '⅔ of ¾ (DOCX)', vals: { kind: 'pra', f: '2/3', g: '3/4', q: '1' } }, { label: 'bhāga: ⅔ of 1', vals: { kind: 'bha', f: '2/3', q: '1', g: '3/4' } }, { label: 'anubandha: 1 + ⅔', vals: { kind: 'anu', f: '2/3', q: '1', g: '3/4' } }, { label: 'apavāha: 1 − ⅔', vals: { kind: 'apa', f: '2/3', q: '1', g: '3/4' } }],
+  run(v) {
+    const kind = v.kind || 'pra'; const fs = parseFracList(v.f, 'Fraction(s)', 1, 5);
+    let steps, result, input, data = { kind, fs };
+    if (kind === 'pra') {
+      const g = parseQ(v.g, 'Fraction taken of'), res = qmul(fs[0], g); data.g = g; data.res = res;
+      steps = [step('Name the two fractions', `${qh(fs[0])} of ${qh(g)}`), step('Multiply them', `${qh(fs[0])} ${op('×')} ${qh(g)} ${op('=')} ${fr(fs[0].n * g.n, fs[0].d * g.d)}`), step('Reduce', `${em(qh(res))}`)];
+      result = `${qh(fs[0])} of ${qh(g)} ${op('=')} ${em(mh(res))}`; input = `${qh(fs[0])} of ${qh(g)}`;
+    } else {
+      const q = parseQ(v.q, 'Quantity'); data.q = q; const parts = fs.map(f => qmul(q, f)), sum = qsum(parts); data.parts = parts; data.sum = sum;
+      if (kind === 'bha') { data.res = parts[0]; steps = [step('Take the fraction of the quantity', `${qh(fs[0])} ${op('×')} ${mh(q)} ${op('=')} ${em(mh(parts[0]))}`)]; result = `${qh(fs[0])} of ${mh(q)} ${op('=')} ${em(mh(parts[0]))}`; input = `${qh(fs[0])} of ${mh(q)}`; }
+      else {
+        const up = kind === 'anu'; if (!up && qcmp(sum, q) > 0) throw new GT.UErr('Fraction(s): they take away more than the whole — use smaller fractions.');
+        const res = up ? qadd(q, sum) : qsub(q, sum); data.res = res;
+        steps = [step('Each fraction of the whole', fs.map((f, i) => `${qh(f)} ${op('×')} ${mh(q)} ${op('=')} ${mh(parts[i])}`).join('<br>')),
+          step(up ? 'Add to the whole' : 'Take from the whole', `${mh(q)} ${up ? '+' : '−'} ${mh(sum)} ${op('=')} ${em(mh(res))}`)];
+        result = `${mh(q)} ${up ? 'increased' : 'decreased'} by ${plusList(fs)} ${op('=')} ${em(mh(res))}`; input = `${mh(q)} ${up ? '+' : '−'} ${plusList(fs)} of it`;
+      }
+    }
+    const flags = kind === 'pra' ? [] : ['The PDF names this type; its worked example (via the DOCX) is ⅔ of ¾ = ½. This is a symbolic demonstration of the type’s definition.'];
+    return { ...data, steps, flags, input, result };
+  },
+  vis(r, k) {
+    if (r.kind === 'pra') {
+      const f = qnum(r.fs[0]), g = qnum(r.g), S = 240;
+      return vt('Unit square: take the width fraction, then the height fraction of it') + `<svg class="lat" viewBox="0 0 300 270"><rect x="30" y="10" width="${S}" height="${S}" fill="none" stroke="#fff" stroke-opacity=".6"/>
+        <rect x="30" y="10" width="${S * g}" height="${S}" fill="${CH[3]}" fill-opacity="${k >= 1 ? .4 : .1}"/><rect x="30" y="10" width="${S}" height="${S * f}" fill="${CH[1]}" fill-opacity="${k >= 1 ? .4 : .1}"/>
+        <rect x="30" y="10" width="${S * g}" height="${S * f}" fill="${CH[2]}" fill-opacity="${k >= 2 ? .85 : 0}"/>${k >= 3 ? `<text x="${30 + S * g / 2}" y="${10 + S * f / 2 + 6}" text-anchor="middle" class="lt" font-size="22" fill="#fff">${qtxt(r.res)}</text>` : ''}</svg>` +
+        legend([{ c: CH[3], t: `${qtxt(r.g)} of the width` }, { c: CH[1], t: `${qtxt(r.fs[0])} of the height` }, { c: CH[2], t: `overlap = ${qtxt(r.res)} of the whole` }]);
+    }
+    const q = qnum(r.q), up = r.kind === 'anu', segs = [];
+    if (r.kind === 'bha') segs.push({ w: qnum(r.res), c: CH[2] }, { w: Math.max(q - qnum(r.res), 0), c: 'rgba(255,255,255,.1)' });
+    else if (up) segs.push({ w: q, c: CH[3] }, ...r.parts.map((p, i) => ({ w: qnum(p), c: CH[(i + 1) % 8] })));
+    else segs.push({ w: qnum(r.res), c: CH[2] }, ...r.parts.map((p, i) => ({ w: qnum(p), c: CH[(i + 1) % 8] })));
+    return vt(r.kind === 'bha' ? 'A fraction of a quantity' : up ? 'The whole, then the added fractions' : 'What is left, then the removed fractions') + bar(segs) +
+      grayIf(k >= 2 || r.kind === 'bha' && k >= 1, `<div class="cap">result ${qtxt(r.res)}</div>`);
+  }
+});
+
+/* =====================  25. Vallī-savarṇana  ===================== */
+def({
+  slide: 10, cat: 'Fraction types', title: 'Vallī-savarṇana: reduce a chain of measures', skt: 'vallī-savarṇana', kap: '21', pdf: '§5.5 · p.7', docx: '6.5 Vallī-savarṇana',
+  about: 'A rule for reducing a chain of measures (drammas, paṇas, kākiṇīs, kapardikas) to a proper fraction. Using the units table: 1 dramma = 16 × 4 × 20 = 1,280 kapardikas.',
+  inputs: [{ id: 'd', label: 'drammas', def: '0', w: 'xs' }, { id: 'p', label: 'paṇas', def: '3', w: 'xs' }, { id: 'k', label: 'kākiṇīs', def: '0', w: 'xs' }, { id: 'c', label: 'kapardikas', def: '10', w: 'xs' }],
+  presets: [{ label: '3 paṇas 10 kapardikas (DOCX)', vals: { d: '0', p: '3', k: '0', c: '10' } }],
+  run(v) {
+    const d = parseN(v.d, 'drammas', { max: 9999n }), p = parseN(v.p, 'paṇas', { max: 9999n }), k = parseN(v.k, 'kākiṇīs', { max: 9999n }), c = parseN(v.c, 'kapardikas', { max: 99999n });
+    const tot = d * 1280n + p * 80n + k * 20n + c; if (tot === 0n) throw new GT.UErr('Enter at least one non-zero amount.');
+    const f = Q(tot, 1280n);
+    const lines = []; if (d) lines.push(`${N(d)} dramma${d === 1n ? '' : 's'} × 1,280 = ${N(d * 1280n)}`); if (p) lines.push(`${N(p)} paṇa${p === 1n ? '' : 's'} × 4 × 20 = ${N(p * 80n)}`); if (k) lines.push(`${N(k)} kākiṇī${k === 1n ? '' : 's'} × 20 = ${N(k * 20n)}`); if (c) lines.push(`${N(c)} kapardika${c === 1n ? '' : 's'}`);
+    const desc = [d && `${N(d)} dramma${d === 1n ? '' : 's'}`, p && `${N(p)} paṇa${p === 1n ? '' : 's'}`, k && `${N(k)} kākiṇī${k === 1n ? '' : 's'}`, c && `${N(c)} kapardika${c === 1n ? '' : 's'}`].filter(Boolean).join(' ');
+    const steps = [
+      step('Bring every unit down to kapardikas', lines.join('<br>')),
+      step('Add them', `${em(N(tot))} kapardikas`),
+      step('One dramma in kapardikas', `16 × 4 × 20 ${op('=')} ${em('1,280')}`, 'from the units table'),
+      step('Write as a fraction of a dramma', `${fr(tot, 1280n)}`),
+      step('Reduce', `${fr(tot, 1280n)} ${op('=')} ${em(qh(f))}${f.n > f.d ? ` ${op('=')} ${em(mh(f))}` : ''} dramma`, `÷ ${N(gcd(tot, 1280n))}`),
+    ];
+    return { tot, f, desc, steps, input: desc, result: `${desc} ${op('=')} ${em(mh(f))} dramma` };
+  },
+  vis(r, k) {
+    return vt('A chain of measures becomes one fraction') + chain([{ t: `<small>chain</small><b>${r.desc}</b>`, cls: 'on' }, { t: `<small>kapardikas</small><b>${k >= 2 ? N(r.tot) : '?'}</b>`, arrow: 'convert', cls: k >= 2 ? 'on' : '' }, { t: `<small>of a dramma</small><b>${k >= 4 ? fr(r.tot, 1280n) : '?'}</b>`, arrow: '÷ 1,280', cls: k >= 4 ? 'on' : '' }, { t: `<small>reduced</small><b>${k >= 5 ? qh(r.f) : '?'}</b>`, arrow: 'reduce', cls: k >= 5 ? 'on' : '' }]) +
+      grayIf(k >= 4, vt('Share of one dramma (1,280 kapardikas)') + bar([{ w: Math.min(Number(r.tot), 1280), c: CH[1] }, { w: Math.max(1280 - Number(r.tot), 0), c: 'rgba(255,255,255,.1)' }]));
+  }
+});
+
+/* =====================  26. Dṛśya  ===================== */
+const NAMES26 = ['in water', 'in mud', 'in sand'];
+def({
+  slide: 10, cat: 'Fraction types', title: 'Dṛśya: the “visible” remainder', skt: 'dṛśya-jāti', kap: '22', pdf: '§5.5 · p.8', docx: '6.5 Dṛśya',
+  about: 'The known remainder after the fractional parts are removed is given and the total is sought: divide the visible part by what is left after the fractions are taken.',
+  inputs: [{ id: 'h', label: 'Hidden fractions (comma-separated)', def: '1/2, 1/12, 1/6', w: 'lg' }, { id: 'vis', label: 'Visible part (hastas)', def: '1 1/2', w: 'sm' }],
+  presets: [{ label: 'Ex. 100: the post', vals: { h: '1/2, 1/12, 1/6', vis: '1 1/2' } }],
+  run(v) {
+    const hs = parseFracList(v.h, 'Hidden fractions', 1, 6), vis = parseQ(v.vis, 'Visible part');
+    const hid = qsum(hs); if (qcmp(hid, Qn(1)) >= 0) throw new GT.UErr('Hidden fractions: they must add up to less than the whole.');
+    const rem = qsub(Qn(1), hid), tot = qdiv(vis, rem); const L = hs.reduce((a, f) => lcm(a, f.d), 1n);
+    const steps = [
+      step('Add the hidden parts', `${plusList(hs)} ${op('=')} ${hs.length > 1 ? hs.map(f => fr(f.n * (L / f.d), L)).join(' + ') + ' = ' : ''}${em(qh(hid))}`),
+      step('What is left of the whole', `1 ${op('−')} ${qh(hid)} ${op('=')} ${em(qh(rem))}`, 'the visible part is this fraction of the whole'),
+      step('Divide the visible part by it', `${mh(vis)} ${op('÷')} ${qh(rem)} ${op('=')} ${em(mh(tot))}`),
+    ];
+    return { hs, hid, rem, vis, tot, steps, input: `hidden ${plusList(hs)}, visible ${mh(vis)}`, result: `whole ${op('=')} ${em(mh(tot))} hastas` };
+  },
+  vis(r, k) {
+    const segs = r.hs.map((f, i) => ({ w: qnum(f), c: CH[i % 8], t: qtxt(f) })); segs.push({ w: qnum(r.rem), c: '#fff', t: qtxt(r.rem) });
+    return vt('The whole post as one bar') + grayIf(k >= 2, bar(segs.map((s, i) => (i === segs.length - 1 ? { ...s, c: 'rgba(255,255,255,.85)' } : s)))) +
+      grayIf(k >= 2, legend([...r.hs.map((f, i) => ({ c: CH[i % 8], t: `${r.hs.length === 3 ? NAMES26[i] : 'hidden ' + (i + 1)}: ${qtxt(f)}` })), { c: '#fff', t: `visible ${qtxt(r.vis)} = ${qtxt(r.rem)} of the whole` }])) +
+      grayIf(k >= 3, `<div class="cap">whole = ${qtxt(r.tot)}</div>`);
+  }
+});
+
+/* =====================  27 & 32. Śeṣa (parts taken in turn)  ===================== */
+function herdRun(v, visLabel, gone) {
+  const fs = parseFracList(v.f, 'Fractions', 2, 6), vis = parseQ(v.vis, visLabel);
+  fs.forEach(f => { if (qcmp(f, Qn(1)) >= 0 || f.n === 0n) throw new GT.UErr('Fractions: each must be between 0 and 1.'); });
+  const left = fs.map(f => qsub(Qn(1), f)); const run = []; let acc = Qn(1); left.forEach(l => { acc = qmul(acc, l); run.push(acc); });
+  const tot = qdiv(vis, acc);
+  const steps = [
+    step('What remains after each part is taken', left.map((l, i) => `1 ${op('−')} ${qh(fs[i])} ${op('=')} ${em(qh(l))}`).join('<br>')),
+    step('Multiply what remains at each step', `${left.map(l => qh(l)).join(` ${op('×')} `)} ${op('=')} ${run.map(qh).join(` ${op('→')} `)}`, 'running product'),
+    step('The seen part is that fraction of the whole', `${mh(vis)} ${op('÷')} ${qh(acc)} ${op('=')} ${em(mh(tot))}`),
+  ];
+  return { fs, left, run, acc, vis, tot, steps };
+}
+function herdVis(r, k, seenName) {
+  let rem = 1; const s = vt('Each row is what remained — the shaded piece is taken, the rest goes on');
+  const rows = r.fs.map((f, i) => { const w = rem, fv = qnum(f); const html = `<div class="hrow"><div class="hbar" style="width:${Math.max(w * 100, 2)}%"><i class="taken" style="flex:${fv};background:${CH[i % 8]}"></i><i class="left" style="flex:${1 - fv}"></i></div><span>${qtxt(f)} of this goes</span></div>`; rem *= (1 - fv); return html; });
+  const last = `<div class="hrow"><div class="hbar" style="width:${Math.max(qnum(r.acc) * 100, 2)}%"><i class="seen" style="flex:1"></i></div><span>${seenName} = ${qtxt(r.vis)} = ${qtxt(r.acc)} of the whole</span></div>`;
+  return s + grayIf(k >= 2, rows.join('') + last) + grayIf(k >= 3, `<div class="cap">whole = ${qtxt(r.tot)}</div>`);
+}
+def({
+  slide: 10, cat: 'Fraction types', title: 'Śeṣa: parts taken in turn', skt: 'śeṣa-jāti', kap: '23', pdf: '§5.5 · p.8', docx: '6.5 Śeṣa',
+  about: 'The fractions are taken one after another from what remains. Multiply what remains at each step; the seen part is that fraction of the whole.',
+  inputs: [{ id: 'f', label: 'Fractions taken in turn', def: '1/2, 1/3, 1/4, 1/5', w: 'lg' }, { id: 'vis', label: 'Number seen at the end', def: '60', w: 'sm' }],
+  presets: [{ label: 'Ex. 102: the elephants', vals: { f: '1/2, 1/3, 1/4, 1/5', vis: '60' } }],
+  run(v) { const r = herdRun(v, 'Number seen', false); return { ...r, input: `taken in turn ${r.fs.map(qh).join(', ')}; ${mh(r.vis)} seen`, result: `herd ${op('=')} ${em(mh(r.tot))}` }; },
+  vis(r, k) { return herdVis(r, k, 'seen'); }
+});
+
+/* =====================  28. Śeṣa-mūla  ===================== */
+function perfSq(q) { if (q.d !== 1n) return null; const s = isqrt(q.n); return s * s === q.n ? s : null; }
+def({
+  slide: 10, cat: 'Fraction types', title: 'Śeṣa-mūla: parts with a square root', skt: 'śeṣa-mūla-jāti', kap: '25', pdf: '§5.5 · p.8', docx: '6.5 Śeṣa-mūla',
+  about: 'The types with mūla (“root”) include a multiple of the square root of the total in the story. For the root types, try a perfect square.',
+  inputs: [{ id: 'n', label: 'Flock to test (a perfect square)', def: '25', w: 'sm' }, { id: 'k1', label: '× root to the rice fields', def: '3', w: 'xs' }, { id: 'm', label: 'fraction of the rest to mango trees', def: '1/10', w: 'xs' }, { id: 'k2', label: '× root caught by the hunter', def: '3', w: 'xs' }],
+  presets: [{ label: 'Ex. 106: the parrots (25)', vals: { n: '25', k1: '3', m: '1/10', k2: '3' } }],
+  run(v) {
+    const n = parseN(v.n, 'Flock', { min: 1n, max: 10n ** 9n }), k1 = parseN(v.k1, 'Rice-field multiple', { min: 1n, max: 99n }), m = parseQ(v.m, 'Mango fraction'), k2 = parseN(v.k2, 'Hunter multiple', { min: 1n, max: 99n });
+    const s = isqrt(n); if (s * s !== n) throw new GT.UErr('Flock: the book tries a perfect square — enter 4, 9, 16, 25, 36, …');
+    const rice = k1 * s, after1 = Qn(n - rice);
+    const steps = [step('Take the square root of the flock', `√${N(n)} ${op('=')} ${em(s)}`)];
+    let ok = true, verdict;
+    const seg = [{ w: Number(rice), c: CH[3], t: N(rice), name: 'rice fields' }];
+    if (after1.n < 0n) { steps.push(step('Rice fields', `${k1} × ${s} ${op('=')} ${N(rice)} — more than the flock`)); ok = false; verdict = `${N(rice)} is more than the flock of ${N(n)}: not a solution.`; }
+    else {
+      steps.push(step('Parrots to the rice fields', `${k1} × ${s} ${op('=')} ${em(N(rice))};&ensp;${N(n)} ${op('−')} ${N(rice)} ${op('=')} ${em(N(after1.n))} remain`));
+      const mango = qmul(after1, m), after2 = qsub(after1, mango); seg.push({ w: qnum(mango), c: CH[0], t: qtxt(mango), name: 'mango trees' });
+      steps.push(step('One part of the rest to the mango trees', `${qh(m)} of ${N(after1.n)} ${op('=')} ${em(qh(mango))};&ensp;${N(after1.n)} ${op('−')} ${qh(mango)} ${op('=')} ${em(qh(after2))} remain`));
+      const r3 = perfSq(after2);
+      if (r3 === null) { ok = false; verdict = `${qtxt(after2)} remain, and that is not a perfect square for the hunter’s share: not a solution.`; steps.push(step('Hunter’s share', `√${qh(after2)} is not a whole number`)); }
+      else {
+        const hunter = k2 * r3, after3 = qsub(after2, Qn(hunter)); seg.push({ w: Number(hunter), c: CH[1], t: N(hunter), name: 'the hunter' });
+        steps.push(step('The hunter’s share', `${k2} × √${qh(after2)} ${op('=')} ${k2} × ${r3} ${op('=')} ${em(N(hunter))};&ensp;${qh(after2)} ${op('−')} ${N(hunter)} ${op('=')} ${em(qh(after3))} remain`));
+        ok = after3.n === 0n; verdict = ok ? `Nothing remains — all are used, so the flock is ${N(n)}.` : `${qtxt(after3)} would remain: ${N(n)} is not the answer.`;
+        if (after3.n > 0n) seg.push({ w: qnum(after3), c: 'rgba(255,255,255,.15)', t: '', name: 'left over' });
+      }
+    }
+    steps.push(step('Verdict', verdict));
+    return { n, seg, ok, steps, input: `test a flock of ${N(n)}`, result: ok ? `flock ${op('=')} ${em(N(n))} ✓` : `${N(n)} does not satisfy the story ✗` };
+  },
+  vis(r, k) { return vt('Where the flock goes') + grayIf(k >= 5, bar(r.seg)) + grayIf(k >= 5, legend(r.seg.map((s, i) => ({ c: s.c, t: `${s.name}: ${s.t || '…'}` })))); }
+});
+
+/* =====================  29. Hīna-varga  ===================== */
+function parabolaSVG(x, k) {
+  const W = 440, H = 250, t0 = 4, t1 = 20, y0 = -150, y1 = 650, px = t => 30 + (t - t0) / (t1 - t0) * 390, py = f => H - 28 - (f - y0) / (y1 - y0) * 190, f = t => 9 * t * t - 205 * t + 1050;
+  let d = ''; for (let t = t0; t <= t1 + 0.01; t += .25) d += `${d ? 'L' : 'M'}${px(t).toFixed(1)} ${py(f(t)).toFixed(1)}`;
+  let s = `<svg class="lat" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph of the quadratic with its two roots"><line x1="30" y1="${py(0)}" x2="${W - 10}" y2="${py(0)}" class="ax"/><path d="${d}" fill="none" stroke="${CH[3]}" stroke-width="2.5"/>`;
+  [4, 8, 12, 16, 20].forEach(t => { s += `<text x="${px(t)}" y="${H - 8}" class="tk" text-anchor="middle">${t}</text>`; });
+  if (k >= 6) s += `<circle cx="${px(15)}" cy="${py(0)}" r="6" fill="${CH[2]}"/><text x="${px(15)}" y="${py(0) - 14}" class="ls" fill="${CH[2]}" text-anchor="middle">x = 15 (kept)</text><circle cx="${px(70 / 9)}" cy="${py(0)}" r="6" fill="${CH[1]}"/><text x="${px(70 / 9)}" y="${py(0) - 14}" class="ls" fill="${CH[1]}" text-anchor="middle">≈ 7.8 (ignored)</text>`;
+  if (x != null && x >= t0 && x <= t1) s += `<line x1="${px(x)}" y1="${py(0)}" x2="${px(x)}" y2="${py(f(x))}" stroke="${CH[0]}" stroke-dasharray="4 3"/><circle cx="${px(x)}" cy="${py(f(x))}" r="5" fill="${CH[0]}"/>`;
+  return s + '</svg>';
+}
+def({
+  slide: 10, cat: 'Fraction types', title: 'Hīna-varga: the diminished square', skt: 'hīna-varga-jāti', kap: '30', pdf: '§5.5 · p.8, §8 · p.13', docx: '6.5 Hīna-varga',
+  about: 'The square of three-fifths of the peacocks less six plays inside a mountain and six are in the forest. In effect a quadratic solved in words; the text keeps only the positive, sensible root.',
+  inputs: [{ id: 'x', label: 'Peacocks to test', def: '15', w: 'sm' }],
+  presets: [{ label: 'Ex. 117 (answer 15)', vals: { x: '15' } }, { label: 'the other root, 70/9', vals: { x: '70/9' } }],
+  run(v) {
+    const x = parseQ(v.x, 'Peacocks'); if (x.n === 0n) throw new GT.UErr('Peacocks: enter a number above 0.');
+    const a1 = qmul(Q(3, 5), x), a2 = qsub(a1, Qn(6)), a3 = qmul(a2, a2), a4 = qadd(a3, Qn(6)), ok = qeq(a4, x);
+    const steps = [
+      step('Three-fifths of the peacocks', `${fr(3, 5)} × ${qh(x)} ${op('=')} ${em(qh(a1))}`),
+      step('Less six', `${qh(a1)} ${op('−')} 6 ${op('=')} ${em(qh(a2))}`),
+      step('Square it (plays in the mountain)', `${qh(a2)}² ${op('=')} ${em(qh(a3))}`),
+      step('Add the six in the forest', `${qh(a3)} + 6 ${op('=')} ${em(qh(a4))}`),
+      step('Compare with the flock', ok ? `${qh(a4)} ${op('=')} ${qh(x)} ✓ — it fits the story` : `${qh(a4)} ≠ ${qh(x)} ✗ — not a solution`),
+      step('The equation behind it', `(3x/5 − 6)² + 6 = x &nbsp;→&nbsp; ${em('9x² − 205x + 1050 = 0')}<br>x = (205 ± 65) ÷ 18 = <b class="v">15</b> or ${fr(70, 9)} ≈ 7.8`, 'DOCX'),
+    ];
+    return { x, ok, steps, flags: ['The book ignores the second root (≈ 7.8) because it gives a negative quantity (PDF §8).'], input: `test x = ${qh(x)}`, result: ok ? `x ${op('=')} ${em(qh(x))} ✓` : `x = ${qh(x)} does not fit ✗` };
+  },
+  vis(r, k) { return vt('The quadratic 9x² − 205x + 1050 — its two roots') + parabolaSVG(qnum(r.x), k); }
+});
+
+/* =====================  30. Viparīta-uddeśaka  ===================== */
+def({
+  slide: 10, cat: 'Fraction types', title: 'Viparīta-uddeśaka: working backwards', skt: 'viparīta-uddeśaka · vilomakriyā', kap: '31', pdf: '§5.5 · p.8', docx: '6.5 Viparīta',
+  about: 'Vilomakriyā (“inverse operation”): undo each step from the end. Known already to Āryabhaṭa I, Brahmagupta and Mahāvīra.',
+  inputs: [{ id: 'y', label: 'Final result of the chain', def: '3', w: 'sm' }],
+  presets: [{ label: 'Ex. 119: result 3', vals: { y: '3' } }, { label: 'result 6', vals: { y: '6' } }],
+  run(v) {
+    const y = parseN(v.y, 'Final result', { max: 999999999n }), t = 8n * y + 1n, s = isqrt(t);
+    if (s * s !== t) throw new GT.UErr(`Final result: undoing “squared, reduced by 1, ÷ 8” needs 8y + 1 to be a perfect square. Try 0, 1, 3, 6, 10, 15, 21, …`);
+    const v1 = y * 8n, v2 = v1 + 1n, v3 = s, v4 = v3 + 2n, v5 = v4 * v4, v6 = v5 - 9n, x = Q(v6, 5n);
+    const steps = [
+      step('Undo “÷ 8”', `${N(y)} × 8 ${op('=')} ${em(N(v1))}`), step('Undo “− 1”', `${N(v1)} + 1 ${op('=')} ${em(N(v2))}`), step('Undo “squared”', `√${N(v2)} ${op('=')} ${em(N(v3))}`),
+      step('Undo “− 2”', `${N(v3)} + 2 ${op('=')} ${em(N(v4))}`), step('Undo “square root”', `${N(v4)}² ${op('=')} ${em(N(v5))}`), step('Undo “+ 9”', `${N(v5)} − 9 ${op('=')} ${em(N(v6))}`), step('Undo “× 5”', `${N(v6)} ÷ 5 ${op('=')} ${em(mh(x))}`),
+    ];
+    return { y, x, vals: [v1, v2, v3, v4, v5, v6], steps, input: `result ${N(y)}`, result: `starting number ${op('=')} ${em(mh(x))}` };
+  },
+  vis(r, k) {
+    const fw = ['× 5', '+ 9', '√', '− 2', '²', '− 1', '÷ 8'];
+    const x = r.x, a1 = qmul(x, Qn(5)), a2 = qadd(a1, Qn(9)), a3 = Q(r.vals[2]), a4 = qsub(a3, Qn(2)), a5 = qmul(a4, a4), a6 = qsub(a5, Qn(1)), a7 = qdiv(a6, Qn(8));
+    const F = [x, a1, a2, a3, a4, a5, a6, a7].map(q => mh(q));
+    const fwdRow = `<div class="fchain">${F.map((t, i) => `${i ? `<span class="fa">${fw[i - 1]}</span>` : ''}<b>${t}</b>`).join('')}</div>`;
+    const back = [N(r.y), N(r.vals[0]), N(r.vals[1]), N(r.vals[2]), N(r.vals[3]), N(r.vals[4]), N(r.vals[5]), mh(r.x)];
+    const bw = ['× 8', '+ 1', '√', '+ 2', '²', '− 9', '÷ 5'];
+    const backRow = `<div class="fchain back">${back.map((t, i) => `${i ? `<span class="fa">${bw[i - 1]}</span>` : ''}<b class="${i <= k ? 'on' : 'off'}">${i <= k ? t : '?'}</b>`).join('')}</div>`;
+    return vt('The story, forward: x → … → result') + fwdRow + vt('Undone from the end — each operation reversed') + backRow;
+  }
+});
+
+/* =====================  31. Ex. 101 elephants  ===================== */
+def({
+  slide: 11, cat: 'Story problems', title: 'Ex. 101: parts “with their own part”', skt: 'bhinna-bhāga-dṛśya (as listed)', kap: '—', pdf: '§5.5 · p.8', docx: '(from PDF)',
+  about: 'One half with its one-third, one-sixth with its one-seventh and one-eighth with its one-ninth make ⅔ + ⁴⁄₂₁ + ⁵⁄₃₆ = ²⁵¹⁄₂₅₂ of the herd; the 4 left over (a lord and 3 females) are the rest.',
+  inputs: [{ id: 'parts', label: 'Parts “with its …”  (a:b means a with its b)', def: '1/2:1/3, 1/6:1/7, 1/8:1/9', w: 'lg' }, { id: 'vis', label: 'Left over', def: '4', w: 'sm' }],
+  presets: [{ label: 'Ex. 101 (herd 1,008)', vals: { parts: '1/2:1/3, 1/6:1/7, 1/8:1/9', vis: '4' } }],
+  run(v) {
+    const raw = String(v.parts).split(/[;,]/).map(s => s.trim()).filter(Boolean);
+    if (raw.length < 1 || raw.length > 5) throw new GT.UErr('Parts: enter 1 to 5 pairs such as 1/2:1/3, separated by commas.');
+    const pairs = raw.map(s => { const m = s.split(':'); if (m.length !== 2) throw new GT.UErr('Parts: write each as a:b, for example 1/2:1/3.'); return [parseQ(m[0], 'Parts'), parseQ(m[1], 'Parts')]; });
+    const vis = parseQ(v.vis, 'Left over'); const tot3 = pairs.map(([a, b]) => qadd(a, qmul(a, b))), sum = qsum(tot3);
+    if (qcmp(sum, Qn(1)) >= 0) throw new GT.UErr('Parts: together they must be less than the whole herd.');
+    const rem = qsub(Qn(1), sum), herd = qdiv(vis, rem); const L = tot3.reduce((a, f) => lcm(a, f.d), 1n);
+    const steps = [
+      step('Each part with its own part', pairs.map(([a, b], i) => `${qh(a)} + ${qh(a)}×${qh(b)} ${op('=')} ${em(qh(tot3[i]))}`).join('<br>')),
+      step('Add them over a common denominator', `${tot3.map(f => fr(f.n * (L / f.d), L)).join(' + ')} ${op('=')} ${em(qh(sum))}`, `denominator ${N(L)}`),
+      step('What is left of the herd', `1 ${op('−')} ${qh(sum)} ${op('=')} ${em(qh(rem))}`),
+      step('The left-over animals are that part', `${mh(vis)} ${op('÷')} ${qh(rem)} ${op('=')} ${em(mh(herd))}`),
+    ];
+    return { tot3, sum, rem, vis, herd, steps, input: `${pairs.length} parts; ${mh(vis)} left over`, result: `herd ${op('=')} ${em(mh(herd))}` };
+  },
+  vis(r, k) {
+    const segs = r.tot3.map((f, i) => ({ w: qnum(f), c: CH[i % 8], t: qtxt(f) })); segs.push({ w: qnum(r.rem), c: '#fff' });
+    return vt('The herd as one bar: three parts and a thin sliver left over') + grayIf(k >= 2, bar(segs)) + grayIf(k >= 2, legend([...r.tot3.map((f, i) => ({ c: CH[i % 8], t: qtxt(f) })), { c: '#fff', t: `left over ${qtxt(r.rem)}` }])) + grayIf(k >= 4, `<div class="cap">herd = ${qtxt(r.herd)}</div>`);
+  }
+});
+
+/* =====================  32. Ex. 103 swans  ===================== */
+def({
+  slide: 11, cat: 'Story problems', title: 'Ex. 103: the swans', skt: '(śeṣa-style)', kap: '—', pdf: '§5.5 · p.8', docx: '(from PDF)',
+  about: 'After one half, two-thirds, three-fourths and four-fifths of the remainder have gone, one-hundred-and-twentieth is left, and 3 are seen.',
+  inputs: [{ id: 'f', label: 'Fractions that go, in turn', def: '1/2, 2/3, 3/4, 4/5', w: 'lg' }, { id: 'vis', label: 'Number seen', def: '3', w: 'sm' }],
+  presets: [{ label: 'Ex. 103 (360)', vals: { f: '1/2, 2/3, 3/4, 4/5', vis: '3' } }],
+  run(v) { const r = herdRun(v, 'Number seen', true); return { ...r, input: `gone in turn ${r.fs.map(qh).join(', ')}; ${mh(r.vis)} seen`, result: `swans ${op('=')} ${em(mh(r.tot))}` }; },
+  vis(r, k) { return herdVis(r, k, 'seen'); }
+});
+
+/* =====================  33 & 34. Ex. 107, 109: candidate tests  ===================== */
+function sumBars(parts, N0, k, title) {
+  return vt(title) + grayIf(k >= parts.length + 1, bar(parts.map((p, i) => ({ w: p.w, c: CH[i], t: p.t })))) + grayIf(k >= parts.length + 1, legend(parts.map((p, i) => ({ c: CH[i], t: `${p.name}: ${p.t}` }))));
+}
+def({
+  slide: 11, cat: 'Story problems', title: 'Ex. 107: the deer', skt: '(fraction-plus-root)', kap: '—', pdf: '§5.5 · p.8', docx: '(from PDF)',
+  about: 'One-third with its one-third is ⁴⁄₉ of the herd, the square root of the herd also stays, and 2 deer wander. For a herd of 9 this is 4 + 3 + 2 = 9.',
+  inputs: [{ id: 'n', label: 'Herd to test (a perfect square)', def: '9', w: 'sm' }, { id: 'w', label: 'Deer that wander', def: '2', w: 'xs' }],
+  presets: [{ label: 'Ex. 107 (herd 9)', vals: { n: '9', w: '2' } }],
+  run(v) {
+    const n = parseN(v.n, 'Herd', { min: 1n, max: 10n ** 9n }), w = parseN(v.w, 'Wandering deer', { max: 9999n }); const s = isqrt(n); if (s * s !== n) throw new GT.UErr('Herd: the book tries a perfect square — enter 4, 9, 16, 25, …');
+    const part = qmul(Q(4, 9), Qn(n)), tot = qadd(qadd(part, Qn(s)), Qn(w)), ok = qeq(tot, Qn(n));
+    const steps = [step('One-third with its one-third', `${fr(1, 3)} + ${fr(1, 3)}×${fr(1, 3)} ${op('=')} ${em(fr(4, 9))} of the herd`), step('That part of the herd', `${fr(4, 9)} × ${N(n)} ${op('=')} ${em(qh(part))}`), step('The square root of the herd', `√${N(n)} ${op('=')} ${em(N(s))}`), step('The wandering deer', `${em(N(w))}`),
+      step('Add and compare with the herd', `${qh(part)} + ${N(s)} + ${N(w)} ${op('=')} ${em(qh(tot))} ${ok ? `${op('=')} ${N(n)} ✓` : `≠ ${N(n)} ✗`}`)];
+    return { n, parts: [{ w: qnum(part), t: qtxt(part), name: '⁴⁄₉ of the herd' }, { w: Number(s), t: N(s), name: 'square root' }, { w: Number(w), t: N(w), name: 'wander' }], ok, steps, input: `test a herd of ${N(n)}`, result: ok ? `herd ${op('=')} ${em(N(n))} ✓` : `${N(n)} does not fit ✗` };
+  },
+  vis(r, k) { return sumBars(r.parts, r.n, k, 'The parts of the herd side by side'); }
+});
+def({
+  slide: 11, cat: 'Story problems', title: 'Ex. 109: the hogs', skt: '(fraction-plus-root)', kap: '—', pdf: '§5.5 · p.8', docx: '(from PDF)',
+  about: 'One-eighth sports, 1½ times the square root dig, and a female with seven young is lost; for 16 hogs this is 2 + 6 + 8 = 16.',
+  inputs: [{ id: 'n', label: 'Hogs to test (a perfect square)', def: '16', w: 'sm' }],
+  presets: [{ label: 'Ex. 109 (16 hogs)', vals: { n: '16' } }],
+  run(v) {
+    const n = parseN(v.n, 'Hogs', { min: 1n, max: 10n ** 9n }); const s = isqrt(n); if (s * s !== n) throw new GT.UErr('Hogs: the book tries a perfect square — enter 4, 9, 16, 25, …');
+    const a = Q(n, 8n), b = qmul(Q(3, 2), Qn(s)), c = Qn(8), tot = qsum([a, b, c]), ok = qeq(tot, Qn(n));
+    const steps = [step('One-eighth sports', `${N(n)} ÷ 8 ${op('=')} ${em(qh(a))}`), step('1½ times the square root dig', `1½ × √${N(n)} ${op('=')} 1½ × ${N(s)} ${op('=')} ${em(qh(b))}`), step('The female with seven young is lost', `1 + 7 ${op('=')} ${em(8)}`),
+      step('Add and compare', `${qh(a)} + ${qh(b)} + 8 ${op('=')} ${em(qh(tot))} ${ok ? `${op('=')} ${N(n)} ✓` : `≠ ${N(n)} ✗`}`)];
+    return { n, parts: [{ w: qnum(a), t: qtxt(a), name: 'sport' }, { w: qnum(b), t: qtxt(b), name: 'dig' }, { w: 8, t: '8', name: 'lost' }], ok, steps, input: `test ${N(n)} hogs`, result: ok ? `hogs ${op('=')} ${em(N(n))} ✓` : `${N(n)} does not fit ✗` };
+  },
+  vis(r, k) { return sumBars(r.parts, r.n, k, 'The parts of the group side by side'); }
+});
+
+/* =====================  35. Ex. 113 pillar  ===================== */
+def({
+  slide: 11, cat: 'Story problems', title: 'Ex. 113: the pillar', skt: '(quadratic in words)', kap: '—', pdf: '§5.5 · p.8', docx: '(from PDF)',
+  about: 'The tenth part multiplied by the seventh part is hidden and half is seen, so x²⁄70 = x⁄2 and the pillar is 35 hastas long.',
+  inputs: [{ id: 'x', label: 'Length to test (hastas)', def: '35', w: 'sm' }],
+  presets: [{ label: 'Ex. 113 (35 hastas)', vals: { x: '35' } }],
+  run(v) {
+    const x = parseQ(v.x, 'Length'); if (x.n === 0n) throw new GT.UErr('Length: enter a number above 0.');
+    const hid = qmul(qmul(x, Q(1, 10)), qmul(x, Q(1, 7))), seen = qmul(x, Q(1, 2)), ok = qeq(hid, seen);
+    const steps = [step('The hidden part: tenth × seventh', `(${qtxt(x)} ÷ 10) × (${qtxt(x)} ÷ 7) ${op('=')} ${frt('x²', 70)} ${op('=')} ${em(qh(hid))}`), step('The seen part: half', `${qh(x)} ÷ 2 ${op('=')} ${em(qh(seen))}`),
+      step('The story says hidden = seen', ok ? `${qh(hid)} ${op('=')} ${qh(seen)} ✓` : `${qh(hid)} ≠ ${qh(seen)} ✗`), step('Solving x²/70 = x/2', `divide by x: x/70 = 1/2 &nbsp;→&nbsp; x = 70 ÷ 2 = ${em(35)}`, 'x ≠ 0')];
+    return { x, hid, seen, ok, steps, input: `test x = ${qh(x)}`, result: ok ? `pillar ${op('=')} ${em(qh(x))} hastas ✓` : `x = ${qh(x)} does not fit ✗` };
+  },
+  vis(r, k) {
+    const m = Math.max(qnum(r.hid), qnum(r.seen), 0.001);
+    return vt('Hidden part and seen part — equal only at 35') + grayIf(k >= 2, `<div class="hrow"><div class="hbar" style="width:${(qnum(r.hid) / m) * 100}%"><i class="taken" style="flex:1;background:${CH[1]}"></i></div><span>hidden x²/70 = ${qtxt(r.hid)}</span></div><div class="hrow"><div class="hbar" style="width:${(qnum(r.seen) / m) * 100}%"><i class="taken" style="flex:1;background:${CH[2]}"></i></div><span>seen x/2 = ${qtxt(r.seen)}</span></div>`) + grayIf(k >= 3, `<div class="cap">${r.ok ? 'the bars are equal ✓' : 'the bars differ ✗'}</div>`);
+  }
+});
+
+/* =====================  36. Rule of three  ===================== */
+const MONEY = [['drammas', 16], ['paṇas', 4], ['kākiṇīs', 20], ['kapardikas', 0]];
+def({
+  slide: 12, cat: 'Proportion', title: 'Rule of three (trairāśika)', skt: 'trairāśika · sama', kap: '32–37 group', pdf: '§5.6 · p.9', docx: '6.6 Rule of three',
+  about: 'The three terms are pramāṇa (“argument”, the given quantity), phala (“fruit”, what it yields) and abhīpsā (“requisition”, the new quantity; usually icchā). Answer = phala × abhīpsā ÷ pramāṇa.',
+  inputs: [{ id: 'pr', label: 'Pramāṇa (palas)', def: '1 1/2', w: 'sm' }, { id: 'ph', label: 'Phala (drammas)', def: '12 1/4', w: 'sm' }, { id: 'ab', label: 'Abhīpsā (palas)', def: '7 1/3', w: 'sm' },
+    { id: 'money', label: 'Show the answer in mixed money units', type: 'select', options: [['y', 'Yes (drammas, paṇas, kapardikas)'], ['n', 'No']], def: 'y' }],
+  presets: [{ label: 'Ex. 121: musk', vals: { pr: '1 1/2', ph: '12 1/4', ab: '7 1/3', money: 'y' } }],
+  run(v) {
+    const pr = parseQ(v.pr, 'Pramāṇa'), ph = parseQ(v.ph, 'Phala'), ab = parseQ(v.ab, 'Abhīpsā'); if (pr.n === 0n) throw new GT.UErr('Pramāṇa: enter a number above 0.');
+    const m = qmul(ph, ab), ans = qdiv(m, pr);
+    const steps = [
+      step('Name the three terms', `pramāṇa ${mh(pr)} · phala ${mh(ph)} · abhīpsā ${mh(ab)}`, 'sama (direct) variety'),
+      step('Phala × abhīpsā', `${fr(ph.n, ph.d)} × ${fr(ab.n, ab.d)} ${op('=')} ${em(qh(m))}`),
+      step('Divide by pramāṇa', `${qh(m)} ${op('÷')} ${qh(pr)} ${op('=')} ${em(qh(ans))}`),
+      step('As a mixed number', `${em(mh(ans))}`),
+    ];
+    let result = `answer ${op('=')} ${em(mh(ans))}`, mixed = null;
+    if (v.money !== 'n') {
+      const parts = mixedUnits(ans, MONEY); mixed = parts;
+      const txt = parts.filter((p, i) => p.v.n > 0n).map(p => `${mh(p.v)} ${p.name}`).join(', ');
+      const f = qsub(ans, Q(ans.n / ans.d));
+      steps.push(step('Convert the fraction of a dramma (units table)', `${fr(f.n, f.d)} dramma × 16 = ${mh(qmul(f, Qn(16)))} paṇas → ${em(txt)}`, '16 paṇas · 4 kākiṇīs · 20 kapardikas'));
+      result = `answer ${op('=')} ${em(txt)}`;
+    }
+    return { pr, ph, ab, ans, steps, input: `${mh(pr)} ↔ ${mh(ph)}; ${mh(ab)} ↔ ?`, result };
+  },
+  vis(r, k) {
+    const f = qdiv(r.ab, r.pr);
+    return vt('pramāṇa : phala :: abhīpsā : ?  — both columns scale by the same factor') + `<svg class="lat" viewBox="0 0 430 250" role="img" aria-label="Proportion diagram">
+      <rect x="20" y="20" width="170" height="64" class="pb"/><text x="105" y="45" class="pl" text-anchor="middle">pramāṇa</text><text x="105" y="72" class="pv" text-anchor="middle">${qtxt(r.pr)}</text>
+      <rect x="240" y="20" width="170" height="64" class="pb"/><text x="325" y="45" class="pl" text-anchor="middle">phala</text><text x="325" y="72" class="pv" text-anchor="middle">${qtxt(r.ph)}</text>
+      <rect x="20" y="150" width="170" height="64" class="pb"/><text x="105" y="175" class="pl" text-anchor="middle">abhīpsā</text><text x="105" y="202" class="pv" text-anchor="middle">${qtxt(r.ab)}</text>
+      <rect x="240" y="150" width="170" height="64" class="pb ${k >= 3 ? 'ans' : ''}"/><text x="325" y="175" class="pl" text-anchor="middle">?</text><text x="325" y="202" class="pv" text-anchor="middle">${k >= 3 ? qtxt(r.ans) : '…'}</text>
+      <path d="M105 88 V146" class="pa"/><text x="115" y="122" class="pt">× ${k >= 2 ? qtxt(f) : '?'}</text><path d="M325 88 V146" class="pa ${k >= 2 ? 'cur' : ''}"/><text x="335" y="122" class="pt">× ${k >= 2 ? qtxt(f) : '?'}</text></svg>` +
+      grayIf(k >= 3, `<div class="cap">? = phala × abhīpsā ÷ pramāṇa</div>`);
+  }
+});
+
+/* =====================  proportion table (rule of five / inverse)  ===================== */
+function propVis(rows, k, unknown, resTxt) {
+  return vt('Compound proportion: every quantity that changes scales the phala') +
+    `<table class="grid pt"><tr><th>quantity</th><th>given</th><th>asked</th><th>factor on the phala</th></tr>${rows.map((r, i) => `<tr class="${k >= i + 1 ? '' : 'ghost'}"><td>${r.name}${r.inv ? ' <small class="inv">inverse (vyasta)</small>' : ''}</td><td>${r.from}</td><td>${r.to}</td><td><b>× ${r.fac}</b></td></tr>`).join('')}
+    <tr class="${k >= rows.length + 1 ? 'tot' : 'ghost'}"><td>${unknown}</td><td colspan="3">${resTxt}</td></tr></table>`;
+}
+def({
+  slide: 12, cat: 'Proportion', title: 'Rule of five (pañcarāśika)', skt: 'pañcarāśika', kap: '32–37 group', pdf: '§5.6 · p.9', docx: '6.6 Rule of five',
+  about: 'The rule of five is the compound form with two pairs of related quantities; examples with seven, nine and eleven quantities follow, called collectively bahurāśika.',
+  inputs: [{ id: 'ph', label: 'Wage (paṇas)', def: '20', w: 'xs' }, { id: 'm1', label: 'Workers (given)', def: '3', w: 'xs' }, { id: 'd1', label: 'Days (given)', def: '2', w: 'xs' }, { id: 'm2', label: 'Men (asked)', def: '8', w: 'xs' }, { id: 'd2', label: 'Days (asked)', def: '5', w: 'xs' }],
+  presets: [{ label: 'Ex. 137: workers and days', vals: { ph: '20', m1: '3', d1: '2', m2: '8', d2: '5' } }],
+  run(v) {
+    const ph = parseQ(v.ph, 'Wage'), m1 = parseQ(v.m1, 'Workers'), d1 = parseQ(v.d1, 'Days'), m2 = parseQ(v.m2, 'Men'), d2 = parseQ(v.d2, 'Days (asked)');
+    if (m1.n === 0n || d1.n === 0n) throw new GT.UErr('Given workers and days must be above 0.');
+    const f1 = qdiv(m2, m1), f2 = qdiv(d2, d1), ans = qmul(qmul(ph, f1), f2);
+    const steps = [
+      step('Workers: more men earn more', `${qh(m2)} ${op('÷')} ${qh(m1)} ${op('=')} ${em(qh(f1))}`),
+      step('Days: more days earn more', `${qh(d2)} ${op('÷')} ${qh(d1)} ${op('=')} ${em(qh(f2))}`),
+      step('Scale the wage by both', `${qh(ph)} × ${qh(f1)} × ${qh(f2)} ${op('=')} ${em(mh(ans))}`),
+    ];
+    return { rows: [{ name: 'workers', from: qtxt(m1), to: qtxt(m2), fac: qtxt(f1) }, { name: 'days', from: qtxt(d1), to: qtxt(d2), fac: qtxt(f2) }], ph, ans, steps, input: `${qtxt(m1)} workers, ${qtxt(d1)} days → ${qtxt(ph)} paṇas`, result: `${qtxt(m2)} men, ${qtxt(d2)} days get ${em(mh(ans))} paṇas` };
+  },
+  vis(r, k) { return propVis(r.rows, k, 'wage (phala)', `${qtxt(r.ph)} × ${r.rows.map(x => x.fac).join(' × ')} = <b>${qtxt(r.ans)}</b>`); }
+});
+def({
+  slide: 12, cat: 'Proportion', title: 'Barter (bhāṇḍa-pratibhāṇḍa)', skt: 'bhāṇḍa-pratibhāṇḍa', kap: '32–37 group', pdf: '§5.6 · p.9', docx: '6.6 Barter',
+  about: 'Barter (“goods for goods”) is treated under the rule of five because it involves compound proportion: goods → price → other goods.',
+  inputs: [{ id: 'a', label: 'Mangoes per price', def: '16', w: 'xs' }, { id: 'ap', label: 'Price (paṇas)', def: '1', w: 'xs' }, { id: 'b', label: 'Pomegranates per price', def: '100', w: 'xs' }, { id: 'bp', label: 'Price (paṇas)', def: '3', w: 'xs' }, { id: 'q', label: 'Mangoes to exchange', def: '12', w: 'xs' }],
+  presets: [{ label: 'Ex. 143: mangoes ↔ pomegranates', vals: { a: '16', ap: '1', b: '100', bp: '3', q: '12' } }],
+  run(v) {
+    const a = parseQ(v.a, 'Mangoes'), ap = parseQ(v.ap, 'Price'), b = parseQ(v.b, 'Pomegranates'), bp = parseQ(v.bp, 'Price'), q = parseQ(v.q, 'Mangoes to exchange');
+    if (a.n === 0n) throw new GT.UErr('Mangoes per price must be above 0.');
+    const val = qmul(qdiv(q, a), ap), got = qmul(qdiv(val, bp), b);
+    const steps = [step('Price of the mangoes offered', `${qh(q)} ÷ ${qh(a)} × ${qh(ap)} ${op('=')} ${em(qh(val))} paṇa`), step('Pomegranates the same price buys', `${qh(val)} ÷ ${qh(bp)} × ${qh(b)} ${op('=')} ${em(mh(got))}`)];
+    return { a, ap, b, bp, q, val, got, steps, input: `${qtxt(q)} mangoes`, result: `${qtxt(q)} mangoes are worth ${em(mh(got))} pomegranates` };
+  },
+  vis(r, k) { return vt('Goods → price → goods') + chain([{ t: `<small>mangoes</small><b>${qtxt(r.q)}</b>`, cls: 'on' }, { t: `<small>price (paṇas)</small><b>${k >= 1 ? qtxt(r.val) : '?'}</b>`, arrow: `${qtxt(r.a)} mangoes = ${qtxt(r.ap)} paṇa`, cls: k >= 1 ? 'on' : '' }, { t: `<small>pomegranates</small><b>${k >= 2 ? qtxt(r.got) : '?'}</b>`, arrow: `${qtxt(r.b)} = ${qtxt(r.bp)} paṇas`, cls: k >= 2 ? 'on' : '' }]); }
+});
+def({
+  slide: 12, cat: 'Proportion', title: 'Inverse proportion (vyasta)', skt: 'trairāśika · vyasta', kap: '32–37 group', pdf: '§5.6 · p.9', docx: '6.6 Inverse',
+  about: 'Śrīpati distinguishes the sama (direct) and vyasta (inverse) varieties. Here the price is taken as inverse to age: older camels cost less.',
+  inputs: [{ id: 'cost', label: 'Cost (given)', def: '108', w: 'xs' }, { id: 'c1', label: 'Camels (given)', def: '3', w: 'xs' }, { id: 'g1', label: 'Age (given)', def: '10', w: 'xs' }, { id: 'c2', label: 'Camels (asked)', def: '8', w: 'xs' }, { id: 'g2', label: 'Age (asked)', def: '9', w: 'xs' }],
+  presets: [{ label: 'Ex. 146: camels and age', vals: { cost: '108', c1: '3', g1: '10', c2: '8', g2: '9' } }],
+  run(v) {
+    const cost = parseQ(v.cost, 'Cost'), c1 = parseQ(v.c1, 'Camels'), g1 = parseQ(v.g1, 'Age'), c2 = parseQ(v.c2, 'Camels (asked)'), g2 = parseQ(v.g2, 'Age (asked)');
+    if (c1.n === 0n || g2.n === 0n) throw new GT.UErr('Camels (given) and age (asked) must be above 0.');
+    const f1 = qdiv(c2, c1), f2 = qdiv(g1, g2), ans = qmul(qmul(cost, f1), f2);
+    const steps = [step('Number of camels — direct', `${qh(c2)} ÷ ${qh(c1)} ${op('=')} ${em(qh(f1))}`), step('Age — inverse: the price falls as age rises', `${qh(g1)} ÷ ${qh(g2)} ${op('=')} ${em(qh(f2))}`, 'given age over asked age'), step('Scale the cost', `${qh(cost)} × ${qh(f1)} × ${qh(f2)} ${op('=')} ${em(mh(ans))}`)];
+    return { rows: [{ name: 'camels', from: qtxt(c1), to: qtxt(c2), fac: qtxt(f1) }, { name: 'age (years)', from: qtxt(g1), to: qtxt(g2), fac: qtxt(f2), inv: true }], cost, ans, steps, input: `${qtxt(c1)} camels aged ${qtxt(g1)} cost ${qtxt(cost)}`, result: `${qtxt(c2)} camels aged ${qtxt(g2)} cost ${em(mh(ans))}` };
+  },
+  vis(r, k) { return propVis(r.rows, k, 'cost (phala)', `${qtxt(r.cost)} × ${r.rows.map(x => x.fac).join(' × ')} = <b>${qtxt(r.ans)}</b>`); }
+});
+
+/* =====================  40–43. Interest  ===================== */
+def({
+  slide: 13, cat: 'Interest', title: 'Simple interest', skt: 'vyājopajīvi · kalāntara', kap: '32–37 group', pdf: '§5.7 · p.9', docx: '6.7 Interest',
+  about: 'Interest uses mūla (principal) and kalāntara (interest). Rates are given per hundred per month and all interest is simple: interest = principal × rate × time.',
+  inputs: [{ id: 'p', label: 'Principal', def: '76', w: 'sm' }, { id: 'r', label: 'Rate per 100 per month', def: '5', w: 'xs' }, { id: 't', label: 'Months', def: '12', w: 'xs' }],
+  presets: [{ label: 'Ex. 132: 76 for a year at 5', vals: { p: '76', r: '5', t: '12' } }],
+  run(v) {
+    const p = parseQ(v.p, 'Principal'), r = parseQ(v.r, 'Rate'), t = parseQ(v.t, 'Months'), pm = qmul(p, qdiv(r, Qn(100))), I = qmul(pm, t);
+    const steps = [step('Interest for one month', `${qh(p)} × ${qh(r)}/100 ${op('=')} ${em(qh(pm))}`), step('Multiply by the months', `${qh(pm)} × ${qh(t)} ${op('=')} ${em(mh(I))}`)];
+    return { p, I, steps, input: `${qtxt(p)} at ${qtxt(r)} per 100 per month for ${qtxt(t)} months`, result: `interest ${op('=')} ${em(mh(I))}` };
+  },
+  vis(r, k) { return vt('Principal and the interest earned') + grayIf(k >= 2, bar([{ w: qnum(r.p), c: CH[3], t: qtxt(r.p) }, { w: qnum(r.I), c: CH[0], t: qtxt(r.I) }])) + grayIf(k >= 2, legend([{ c: CH[3], t: `principal ${qtxt(r.p)}` }, { c: CH[0], t: `interest ${qtxt(r.I)}` }])); }
+});
+def({
+  slide: 13, cat: 'Interest', title: 'Principal from the amount', skt: 'mūla from miśra', kap: '32–37 group', pdf: '§5.7 · p.9', docx: '6.7 Interest',
+  about: 'If the amount (principal + interest) after the time is known, the amount is a fixed multiple of the principal, so divide.',
+  inputs: [{ id: 'a', label: 'Amount after the time', def: '96', w: 'sm' }, { id: 'r', label: 'Rate per 100 per month', def: '5', w: 'xs' }, { id: 't', label: 'Months', def: '12', w: 'xs' }],
+  presets: [{ label: 'Ex. 147: amount 96 at 5%', vals: { a: '96', r: '5', t: '12' } }],
+  run(v) {
+    const a = parseQ(v.a, 'Amount'), r = parseQ(v.r, 'Rate'), t = parseQ(v.t, 'Months'), tot = qmul(r, t), fac = qadd(Qn(1), qdiv(tot, Qn(100))), P = qdiv(a, fac), I = qsub(a, P);
+    const steps = [step('Total rate over the time', `${qh(r)} × ${qh(t)} ${op('=')} ${em(qh(tot))}% &nbsp;→&nbsp; factor 1 + ${fr(tot.n, tot.d * 100n)} ${op('=')} ${em(qh(fac))}`), step('Principal = amount ÷ factor', `${qh(a)} ${op('÷')} ${qh(fac)} ${op('=')} ${em(mh(P))}`), step('Interest = amount − principal', `${qh(a)} ${op('−')} ${qh(P)} ${op('=')} ${em(mh(I))}`)];
+    return { a, P, I, steps, input: `amount ${qtxt(a)} after ${qtxt(t)} months at ${qtxt(r)}`, result: `principal ${em(mh(P))}, interest ${em(mh(I))}` };
+  },
+  vis(r, k) { return vt('The amount splits into principal and interest') + grayIf(k >= 3, bar([{ w: qnum(r.P), c: CH[3], t: qtxt(r.P) }, { w: qnum(r.I), c: CH[0], t: qtxt(r.I) }])) + grayIf(k >= 3, legend([{ c: CH[3], t: `principal ${qtxt(r.P)}` }, { c: CH[0], t: `interest ${qtxt(r.I)}` }])); }
+});
+def({
+  slide: 13, cat: 'Interest', title: 'Mixed problems (miśra-vyavahāra)', skt: 'miśra-vyavahāra', kap: '32–37 group', pdf: '§5.7 · p.9', docx: '6.7 Interest — mixed',
+  about: 'The “mixed” problems add extra items to the interest: bhavyaka (“futurity”), vṛtti (“profession”) and lekhaka (“scribe”).',
+  inputs: [{ id: 'a', label: 'Mixed amount', def: '905', w: 'sm' }, { id: 't', label: 'Months', def: '12', w: 'xs' }, { id: 'c1', label: 'Interest / 100 / month', def: '5', w: 'xs' }, { id: 'c2', label: 'Futurity', def: '1', w: 'xs' }, { id: 'c3', label: 'Profession', def: '1/2', w: 'xs' }, { id: 'c4', label: 'Scribe', def: '1/4', w: 'xs' }],
+  presets: [{ label: 'Ex. 149–153', vals: { a: '905', t: '12', c1: '5', c2: '1', c3: '1/2', c4: '1/4' } }],
+  run(v) {
+    const a = parseQ(v.a, 'Amount'), t = parseQ(v.t, 'Months'), cs = [v.c1, v.c2, v.c3, v.c4].map(x => parseQ(x, 'Charge')), nm = ['interest', 'futurity', 'profession', 'scribe'];
+    const mo = qsum(cs), tot = qmul(mo, t), fac = qadd(Qn(1), qdiv(tot, Qn(100))), P = qdiv(a, fac), each = cs.map(c => qmul(P, qdiv(qmul(c, t), Qn(100))));
+    const steps = [step('Charges per 100 per month', `${cs.map(qh).join(' + ')} ${op('=')} ${em(qh(mo))}`), step('Over all the months', `${qh(mo)} × ${qh(t)} ${op('=')} ${em(qh(tot))} per 100 &nbsp;→&nbsp; factor ${em(qh(fac))}`),
+      step('Principal = amount ÷ factor', `${qh(a)} ${op('÷')} ${qh(fac)} ${op('=')} ${em(mh(P))}`), step('Each charge', each.map((e, i) => `${nm[i]}: ${qh(P)} × ${qh(cs[i])} × ${qh(t)} / 100 ${op('=')} ${em(mh(e))}`).join('<br>'))];
+    return { a, P, each, nm, steps, input: `amount ${qtxt(a)}, ${qtxt(t)} months`, result: `principal ${em(mh(P))}; charges ${each.map(e => mh(e)).join(', ')}` };
+  },
+  vis(r, k) {
+    const segs = [{ w: qnum(r.P), c: CH[3], t: qtxt(r.P) }, ...r.each.map((e, i) => ({ w: qnum(e), c: CH[i], t: qtxt(e) }))];
+    return vt('The amount = principal + the four charges') + grayIf(k >= 4, bar(segs)) + grayIf(k >= 4, legend([{ c: CH[3], t: `principal ${qtxt(r.P)}` }, ...r.each.map((e, i) => ({ c: CH[i], t: `${r.nm[i]} ${qtxt(e)}` }))])) + grayIf(k >= 4, `<div class="cap">sum = ${qtxt(qsum([r.P, ...r.each]))}</div>`);
+  }
+});
+def({
+  slide: 13, cat: 'Interest', title: 'Time for money to multiply', skt: 'vyājopajīvi', kap: '32–37 group', pdf: '§5.7 · p.9', docx: '6.7 Interest',
+  about: 'If six drammas is the monthly increase on 200, the rate is 3% per month; the money triples (a 200% increase) in 66⅔ months.',
+  inputs: [{ id: 'i', label: 'Monthly increase', def: '6', w: 'xs' }, { id: 'p', label: 'On principal', def: '200', w: 'xs' }, { id: 'm', label: 'Becomes … times', def: '3', w: 'xs' }],
+  presets: [{ label: 'Ex. 155: money triples', vals: { i: '6', p: '200', m: '3' } }],
+  run(v) {
+    const i = parseQ(v.i, 'Increase'), p = parseQ(v.p, 'Principal'), m = parseQ(v.m, 'Multiple'); if (i.n === 0n || p.n === 0n) throw new GT.UErr('Increase and principal must be above 0.'); if (qcmp(m, Qn(1)) <= 0) throw new GT.UErr('Becomes … times: enter a number above 1.');
+    const rate = qmul(qdiv(i, p), Qn(100)), need = qmul(qsub(m, Qn(1)), Qn(100)), months = qdiv(need, rate);
+    const w = months.n / months.d, fracM = qsub(months, Q(w)), yrs = w / 12n, rm = w % 12n, days = qmul(fracM, Qn(30));
+    const steps = [step('Rate per month', `${qh(i)} ÷ ${qh(p)} × 100 ${op('=')} ${em(qh(rate))}%`), step(`To become ${qh(m)} times, the increase must be`, `(${qh(m)} − 1) × 100 ${op('=')} ${em(qh(need))}%`), step('Months needed', `${qh(need)} ÷ ${qh(rate)} ${op('=')} ${em(mh(months))} months`),
+      step('Convert to years, months, days', `${N(w)} months ${op('=')} ${N(yrs)} years ${N(rm)} months;&ensp;${fr(fracM.n, fracM.d)} month ${op('=')} ${em(mh(days))} days`, '30-day month')];
+    const flags = ['<b>Convention to note:</b> turning ⅔ of a month into 20 days assumes a 30-day month. The PDF states the answer (5 years, 6 months, 20 days) but not this convention.'];
+    return { months, yrs, rm, days, w, steps, flags, input: `${qtxt(i)} a month on ${qtxt(p)}`, result: `${qtxt(months)} months = ${em(`${N(yrs)} years, ${N(rm)} months, ${mh(days)} days`)}` };
+  },
+  vis(r, k) {
+    const total = qnum(r.months), blocks = []; for (let y = 0; y < Number(r.yrs); y++) blocks.push({ w: 12, c: CH[3], t: 'yr' }); if (r.rm > 0n) blocks.push({ w: Number(r.rm), c: CH[0], t: '' }); blocks.push({ w: Math.max(qnum(Q(r.months.n % r.months.d, r.months.d)), 0.2), c: CH[1], t: '' });
+    return vt('The time line, in months') + grayIf(k >= 4, bar(blocks)) + grayIf(k >= 4, legend([{ c: CH[3], t: `${N(r.yrs)} years` }, { c: CH[0], t: `${N(r.rm)} months` }, { c: CH[1], t: `${mh(r.days)} days` }])) + grayIf(k >= 3, `<div class="cap">${qtxt(r.months)} months in all</div>`);
+  }
+});
+
+GT.methodCount = M.length;
+
+})();
+/* ============================================================
+   UI — workbench, slides, explorer, navigation
+   ============================================================ */
+(function () {
+  'use strict';
+  const M = GT.methods;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const TABS = { 1: 'Place names', 2: 'Money & gold', 3: 'Addition', 4: 'Subtraction', 5: 'Door-joint', 6: 'Tatstha', 7: 'Sthāna-vibhāga', 8: 'Rūpa-vibhāga', 9: 'Division', 10: 'Square · digits', 11: 'Square · (x−a)(x+a)', 12: 'Square · plain',
+    13: 'Cube · expand', 14: 'Cube · series', 15: 'Cube · plain', 16: 'Cube · 3ab·x', 17: 'Square root', 18: 'Cube root', 19: 'Add / subtract', 20: 'Multiply', 21: 'Divide', 22: 'Square & cube', 23: 'Zero',
+    24: 'Four jātis', 25: 'Vallī', 26: 'Dṛśya', 27: 'Śeṣa', 28: 'Śeṣa-mūla', 29: 'Hīna-varga', 30: 'Viparīta', 31: 'Ex. 101', 32: 'Ex. 103', 33: 'Ex. 107', 34: 'Ex. 109', 35: 'Ex. 113',
+    36: 'Rule of three', 37: 'Rule of five', 38: 'Barter', 39: 'Inverse', 40: 'Simple interest', 41: 'Principal', 42: 'Mixed', 43: 'Tripling' };
+  let STEP_MODE = true;
+  const benches = [];
+
+  /* ------------------------------------------------------------ Workbench */
+  class Workbench {
+    constructor(host, ids, opt = {}) {
+      this.host = host; this.ids = ids; this.opt = opt; this.k = 0; this.res = null; this.vals = {}; this.m = null; this.err = '';
+      host.classList.add('wb-host');
+      host.innerHTML = `<div class="wb-tabs"></div><div class="wb"><div class="wb-left"></div><div class="wb-right"><div class="board flow"></div><div class="board vis"></div></div></div>`;
+      this.tabsEl = $('.wb-tabs', host); this.left = $('.wb-left', host); this.right = $('.wb-right', host); this.flowEl = $('.flow', host); this.visEl = $('.vis', host);
+      if (opt.tabs === false) this.tabsEl.style.display = 'none';
+      host.addEventListener('click', e => this.onClick(e));
+      host.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); this.apply(false); } });
+      host.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.id) this.apply(true); });
+      benches.push(this);
+      this.load(opt.start || ids[0]);
+    }
+    load(id) {
+      const m = M[id - 1]; if (!m) return;
+      this.m = m; this.vals = {}; m.inputs.forEach(i => { this.vals[i.id] = i.def; }); this.err = '';
+      this.renderTabs(); this.renderLeft(); this.compute();
+      if (this.opt.onLoad) this.opt.onLoad(m);
+    }
+    renderTabs() {
+      this.tabsEl.innerHTML = this.ids.map(id => `<button class="tab ${id === this.m.id ? 'on' : ''}" data-act="tab" data-id="${id}"><i>${id}</i>${TABS[id] || M[id - 1].title}</button>`).join('');
+    }
+    renderLeft() {
+      const m = this.m;
+      this.left.innerHTML = `<div class="wb-scroll">
+        <div class="mh"><span class="mnum">Method ${m.id}</span><span class="mcat">${m.cat}</span></div>
+        <div><h3>${m.title}</h3><div class="skt">${m.skt}</div></div>
+        <p class="about">${m.about}</p>
+        <div class="form"></div>
+        <div class="presets"></div>
+        <div class="err" role="alert"></div>
+        <div class="src"><b>Source</b> · PDF ${m.pdf}${m.kap && m.kap !== '—' ? ` · Kapadia ch. ${m.kap}` : ''} · Worked Methods: ${m.docx}</div></div>
+        <div class="ctl">
+          <button class="runbtn" data-act="run">Show worked solution ▶</button>
+          <label class="sw"><input type="checkbox" data-act="mode" ${STEP_MODE ? 'checked' : ''}> Step-by-step mode (reveal one stage at a time)</label>
+          <button data-act="reset" class="ghostb" title="Hide all steps">⏮</button><button data-act="prev" title="Previous step (↑)">◀ Step</button><button data-act="next" title="Next step (↓ / Space)">Step ▶</button><button data-act="all" class="ghostb" title="Reveal everything">Show all ⏭</button><span class="cnt"></span>
+        </div>`;
+      this.formEl = $('.form', this.left); this.errEl = $('.err', this.left); this.cntEl = $('.cnt', this.left);
+      $('.presets', this.left).innerHTML = (m.presets || []).map((p, i) => `<button class="preset" data-act="preset" data-i="${i}">${p.label}</button>`).join('');
+      this.renderForm();
+    }
+    renderForm() {
+      const m = this.m;
+      this.formEl.innerHTML = m.inputs.filter(i => !i.show || i.show(this.vals)).map(i => {
+        const v = this.vals[i.id];
+        if (i.type === 'select') return `<label class="fld lg" data-sel><span>${i.label}</span><select data-id="${i.id}">${i.options.map(o => `<option value="${o[0]}" ${o[0] === v ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>`;
+        return `<label class="fld ${i.w || 'sm'}"><span>${i.label}</span><input data-id="${i.id}" type="text" value="${esc(v)}" autocomplete="off" spellcheck="false"></label>`;
+      }).join('');
+    }
+    collect() { $$('[data-id]', this.formEl).forEach(el => { this.vals[el.dataset.id] = el.value; }); }
+    apply(rebuildForm) { this.collect(); if (rebuildForm) this.renderForm(); this.compute(); }
+    compute() {
+      try { const r = this.m.run(this.vals); this.res = r; this.err = ''; this.k = STEP_MODE ? 0 : r.steps.length; }
+      catch (e) {
+        if (e instanceof GT.UErr) this.err = e.message;
+        else { console.error(e); this.err = 'That input could not be worked — try one of the preset buttons.'; }
+      }
+      this.render();
+    }
+    onClick(e) {
+      const b = e.target.closest('[data-act]'); if (!b || !this.host.contains(b)) return;
+      const a = b.dataset.act;
+      if (a === 'tab') this.load(+b.dataset.id);
+      else if (a === 'run') this.apply(false);
+      else if (a === 'preset') { const p = this.m.presets[+b.dataset.i]; this.vals = {}; this.m.inputs.forEach(i => { this.vals[i.id] = i.def; }); Object.assign(this.vals, p.vals); this.renderForm(); this.compute(); }
+      else if (a === 'next') this.next(); else if (a === 'prev') this.prev();
+      else if (a === 'reset') this.setK(0); else if (a === 'all') this.setK(this.res.steps.length);
+      else if (a === 'mode') { STEP_MODE = b.checked; benches.forEach(w => { const c = $('[data-act=mode]', w.host); if (c) c.checked = STEP_MODE; }); this.setK(STEP_MODE ? 0 : this.res.steps.length); }
+    }
+    get n() { return this.res ? this.res.steps.length : 0; }
+    next() { if (this.res && this.k < this.n) this.setK(this.k + 1); }
+    prev() { if (this.res && this.k > 0) this.setK(this.k - 1); }
+    hasMore() { return !!this.res && this.k < this.n; }
+    setK(k) { this.k = Math.max(0, Math.min(this.n, k)); this.render(true); }
+    render(scroll) {
+      this.errEl.textContent = this.err; this.errEl.classList.toggle('on', !!this.err);
+      const r = this.res; if (!r) return;
+      const k = this.k, n = r.steps.length;
+      const rows = r.steps.map((s, i) => {
+        const on = i < k;
+        return `<div class="farrow"></div><div class="fn step ${on ? 'on' : 'ghost'} ${i === k - 1 ? 'cur' : ''}"><span class="num">${i + 1}</span><div class="fb"><div class="fo">${s.op}</div>${on ? `<div class="fm">${s.m}</div>${s.o ? `<div class="fout">${s.o}</div>` : ''}` : '<div class="fm dots">• • •</div>'}</div></div>`;
+      }).join('');
+      const done = k >= n;
+      this.flowEl.className = 'board flow' + (n > 8 ? ' compact' : '');
+      this.flowEl.innerHTML = `<div class="vt">Flow of the method</div><div class="fn fn-in"><span class="tag">INPUT</span><div class="fm">${r.input}</div></div>${rows}<div class="farrow"></div><div class="fn fn-out ${done ? 'on' : 'ghost'}"><span class="tag">RESULT</span><div class="fm">${done ? r.result : '• • •'}</div></div>` +
+        (r.flags && r.flags.length ? `<div class="flags">${r.flags.map(f => `<div class="flag">${f}</div>`).join('')}</div>` : '');
+      if (this.m.vis) { this.visEl.style.display = ''; this.right.classList.remove('novis'); this.visEl.innerHTML = this.m.vis(r, k); }
+      else { this.visEl.style.display = 'none'; this.right.classList.add('novis'); }
+      this.cntEl.textContent = `Step ${k} / ${n}`;
+      $('[data-act=prev]', this.left).disabled = k <= 0; $('[data-act=reset]', this.left).disabled = k <= 0;
+      $('[data-act=next]', this.left).disabled = k >= n; $('[data-act=all]', this.left).disabled = k >= n;
+      if (scroll) { const cur = $('.fn.cur', this.flowEl) || $('.fn-out.on', this.flowEl); if (cur) { const bd = this.flowEl; bd.scrollTop = Math.max(0, cur.offsetTop - bd.clientHeight / 2 + cur.offsetHeight / 2); } }
+    }
+  }
+
+  /* ------------------------------------------------------------ slides */
+  const stage = $('#stage'), scaler = $('#scaler'), viewport = $('#viewport');
+  const slides = $$('.slide'); let cur = -1;
+  slides.forEach((s, i) => {
+    const pg = $('.pgno', s); if (pg) pg.textContent = `${i + 1} / ${slides.length}`;
+    $$('.wbhost', s).forEach(h => { s._wb = new Workbench(h, h.dataset.ids.split(',').map(Number)); });
+  });
+  const exSlide = $('#exslide');
+  const exNum = $('#exnum'), exMsg = $('#exmsg'), exIndex = $('#exindex');
+  const exWB = new Workbench($('#exwb'), M.map(m => m.id), { tabs: false, start: 5, onLoad: m => { exNum.value = m.id; setExMsg(`Method ${m.id} of ${M.length} — ${m.title}`, false); } });
+  exSlide._wb = exWB;
+  function setExMsg(t, bad) { exMsg.textContent = t; exMsg.classList.toggle('bad', !!bad); }
+  function exGo() {
+    const raw = exNum.value.trim();
+    if (!/^\d+$/.test(raw)) { setExMsg(`“${raw.slice(0, 12)}” is not a method number. Enter a whole number from 1 to ${M.length}.`, true); return; }
+    const n = parseInt(raw, 10);
+    if (n < 1 || n > M.length) { setExMsg(`There is no method ${n}. The valid method numbers are 1 to ${M.length}.`, true); return; }
+    exWB.load(n); exIndex.classList.remove('on');
+  }
+  $('#exgo').onclick = exGo;
+  exNum.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); exGo(); } });
+  $('#exprev').onclick = () => { const id = exWB.m.id; exWB.load(id > 1 ? id - 1 : M.length); };
+  $('#exnext').onclick = () => { const id = exWB.m.id; exWB.load(id < M.length ? id + 1 : 1); };
+  $('#exidx').onclick = () => exIndex.classList.toggle('on');
+  (function buildIndex() {
+    let h = '<button class="close" data-close>Close ✕</button>', last = '';
+    M.forEach(m => { if (m.cat !== last) { h += `<h4>${m.cat}</h4>`; last = m.cat; h += '<div class="grp">'; }
+      h += `<button data-pick="${m.id}"><i>${m.id}</i>${m.title}</button>`;
+      const nx = M[m.id]; if (!nx || nx.cat !== m.cat) h += '</div>'; });
+    exIndex.innerHTML = h;
+    exIndex.addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) { exWB.load(+p.dataset.pick); exIndex.classList.remove('on'); } else if (e.target.closest('[data-close]')) exIndex.classList.remove('on'); });
+  })();
+
+  function fit() {
+    const r = viewport.getBoundingClientRect(); const s = Math.min(r.width / 1280, r.height / 720) * 0.985;
+    scaler.style.width = 1280 * s + 'px'; scaler.style.height = 720 * s + 'px'; stage.style.transform = `scale(${s})`;
+  }
+  function show(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i)); if (i === cur) return;
+    slides.forEach((s, j) => { s.classList.toggle('active', j === i); s.classList.toggle('before', j < i); });
+    cur = i;
+    $('#prog').style.width = (slides.length > 1 ? (i / (slides.length - 1)) * 100 : 100) + '%';
+    $('#navinfo').innerHTML = `Slide <b>${i + 1}</b> of ${slides.length} · ${slides[i].dataset.title}`;
+    $('#prev').disabled = i === 0; $('#next').disabled = i === slides.length - 1;
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) { /* file:// is fine */ }
+    exIndex.classList.remove('on');
+    const b = slides[i]._wb; if (b && b.flowEl) b.flowEl.scrollTop = 0;
+    $$('.ovc').forEach((c, j) => c.classList.toggle('cur', j === i));
+  }
+  const next = () => show(cur + 1), prev = () => show(cur - 1);
+  $('#prev').onclick = prev; $('#next').onclick = next;
+  function go(slideNo, methodId) { show(slideNo - 1); const w = slides[cur]._wb; if (w && methodId && w.ids.includes(methodId)) w.load(methodId); closeOverlays(); }
+  document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { const [s, m] = g.dataset.go.split(':').map(Number); go(s, m); } });
+
+  /* text-slide tabs */
+  $$('[data-tabs]').forEach(bar => bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if (!b) return; const root = bar.parentElement;
+    $$('[data-tab]', bar).forEach(x => x.classList.toggle('on', x === b)); $$('.tpane', root).forEach(p => p.classList.toggle('on', p.id === b.dataset.tab));
+  }));
+
+  /* overview & help */
+  const ov = $('#overview'), help = $('#help');
+  $('#ovgrid').innerHTML = slides.map((s, i) => `<button class="ovc" data-slide="${i}"><span class="n">${i + 1}</span><span class="p">${s.dataset.part}</span><span class="t">${s.dataset.title}</span></button>`).join('');
+  $('#ovgrid').addEventListener('click', e => { const c = e.target.closest('[data-slide]'); if (c) { show(+c.dataset.slide); closeOverlays(); } });
+  function closeOverlays() { ov.classList.remove('on'); help.classList.remove('on'); }
+  const toggleOv = () => { const on = !ov.classList.contains('on'); closeOverlays(); if (on) { ov.classList.add('on'); $$('.ovc')[cur] && $$('.ovc')[cur].scrollIntoView({ block: 'center' }); } };
+  $('#ovbtn').onclick = toggleOv; $('#helpbtn').onclick = () => { const on = !help.classList.contains('on'); closeOverlays(); if (on) help.classList.add('on'); };
+  $$('.xbtn').forEach(b => b.onclick = closeOverlays);
+
+  /* fullscreen */
+  const fsBtn = $('#fsbtn'), root = document.documentElement;
+  const canFS = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  if (!canFS) { fsBtn.disabled = true; fsBtn.title = 'Fullscreen is not available in this browser'; }
+  function toggleFS() {
+    if (!canFS) return;
+    const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!isFs) { (root.requestFullscreen || root.webkitRequestFullscreen).call(root).catch(() => { }); } else { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+  }
+  fsBtn.onclick = toggleFS;
+  const onFs = () => { const on = !!(document.fullscreenElement || document.webkitFullscreenElement); document.body.classList.toggle('fs', on); fsBtn.querySelector('span').textContent = on ? 'Exit full screen' : 'Full screen'; setTimeout(fit, 60); };
+  document.addEventListener('fullscreenchange', onFs); document.addEventListener('webkitfullscreenchange', onFs);
+  let navT; document.addEventListener('mousemove', () => { const n = $('#nav'); n.classList.add('show'); clearTimeout(navT); navT = setTimeout(() => n.classList.remove('show'), 2400); });
+
+  /* keyboard */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeOverlays(); exIndex.classList.remove('on'); return; }
+    const t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const wb = slides[cur] && slides[cur]._wb;
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'PageUp': e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End': e.preventDefault(); show(slides.length - 1); break;
+      case 'ArrowDown': if (wb) { e.preventDefault(); wb.next(); } break;
+      case 'ArrowUp': if (wb) { e.preventDefault(); wb.prev(); } break;
+      case ' ': case 'Enter':
+        if (tag === 'BUTTON') return; e.preventDefault();
+        if (e.shiftKey) { if (wb && wb.k > 0) wb.prev(); else prev(); }
+        else if (wb && wb.hasMore()) wb.next(); else next(); break;
+      case 'f': case 'F': toggleFS(); break;
+      case 'g': case 'G': case 'o': case 'O': toggleOv(); break;
+      case '?': case 'h': case 'H': $('#helpbtn').click(); break;
+    }
+  });
+  document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#overview')) setTimeout(() => { if (document.activeElement === b) b.blur(); }, 0); });
+  window.addEventListener('resize', fit);
+  const startHash = parseInt((location.hash || '').replace('#', ''), 10);
+  fit(); show(startHash >= 1 && startHash <= slides.length ? startHash - 1 : 0);
+  GT.ui = { show, go, benches, exWB, slides, get stepMode() { return STEP_MODE; }, set stepMode(v) { STEP_MODE = v; } };
+})();
+
+</script>
+</body>
+</html>
